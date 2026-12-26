@@ -1,0 +1,248 @@
+# مهام الأساس المشترك (Supabase + packages/shared)
+
+هذا الملف للـAgent المسؤول عن قاعدة البيانات والكود المشترك. القسم 2 هو **العقد** الذي تعتمد عليه ملفات التطبيقات الثلاثة.
+
+- **اقرأ أولًا:** [`IMPLEMENTATION_PLAN.md`](../IMPLEMENTATION_PLAN.md) كاملًا.
+- **ملفاتك:** `supabase/`، `packages/shared/`، `scripts/`، `.github/`، وملفات جذر المستودع.
+- **ليست ملفاتك:** `apps/customer`، `apps/provider`، `apps/admin`، ما عدا إنشائها فارغة في F-01 والتجهيز النهائي في F-09.
+
+## 1. قواعد
+
+1. العقد ثابت. إذا احتجت تغييره، عدّل القسم 2 في نفس المهمة واذكر التغيير في تقريرك.
+2. لا تعدّل migration بعد تطبيقها على Supabase. أضف واحدة جديدة.
+3. كل جدول عليه RLS مع `GRANT` صريح. كل RPC من نوع `security definer` لها `set search_path = ''`، وتتحقق من `auth.uid()`، ويُسحب تنفيذها من `public` و`anon`.
+4. الـsecret key في `.env` محلي خارج Git، ويستخدمه `scripts/` فقط.
+5. الأخطاء المتوقعة ترجع بـ`raise exception 'CODE'`، والتطبيق يترجم الكود إلى رسالة.
+
+## 2. العقد
+
+### 2.1 القيم الثابتة
+
+| النوع | القيم |
+|---|---|
+| حالة الفني | `pending`, `verified`, `rejected` |
+| حالة الطلب | `open`, `booked`, `completed`, `cancelled`, `expired` |
+| حالة العرض | `active`, `accepted`, `withdrawn`, `closed` |
+| حالة التفاوض | `active`, `agreed`, `confirmed`, `ended` |
+| حالة الحجز | `confirmed`, `on_the_way`, `arrived`, `in_progress`, `awaiting_confirmation`, `completed`, `cancelled` |
+| الدفع | `cash`, `instapay` |
+| أسباب إلغاء العميل | `schedule_changed`, `problem_solved`, `found_faster`, `other` |
+| أسباب إلغاء الفني | `emergency`, `health`, `cannot_reach`, `time_misjudged`, `customer_absent`, `other` |
+
+الأموال `bigint` بالقرش وتنتهي أسماؤها بـ`_piasters`. الأوقات `timestamptz`.
+
+### 2.2 الإعدادات (`settings`)
+
+| المفتاح | القيمة |
+|---|---|
+| `commission_bps` | 200 (أي 2%) |
+| `debt_limit_piasters` | 5000 |
+| `completion_timeout_minutes` | 60 |
+| `slot_buffer_minutes` | 60 |
+| `renewal_hours` | 24 |
+| `absent_wait_minutes` | 15 |
+| `arrival_code_ttl_seconds` | 120 |
+| `max_portfolio_images` | 6 |
+
+### 2.3 الجداول التي يقرؤها التطبيق مباشرة
+
+الأعمدة المهمة فقط. كل القراءات تخضع لـRLS.
+
+| الجدول | الأعمدة | من يقرأ |
+|---|---|---|
+| `categories`, `areas` | `id, name_ar, name_en, is_active`، و`icon` في `categories` | الجميع |
+| `profiles` | `id, full_name, phone, is_admin` | صاحبها |
+| `provider_profiles` | `id, bio, status, rejection_reason` | صاحبها والإدارة |
+| `provider_categories`, `provider_areas` | `provider_id`، و`category_id` أو `area_id` | صاحبها والإدارة |
+| `provider_verifications` | `provider_id, id_front_path, id_back_path` | الإدارة فقط |
+| `portfolio_images` | `id, provider_id, path` | الجميع |
+| `addresses` | `id, label, area_id, street, building, floor, apartment, landmark, lat, lng, is_default` | صاحبها، وله الإضافة والتعديل والحذف مباشرة |
+| `service_requests` | `id, category_id, description, area_id, window_start, window_end, status, renewal_deadline, created_at` | العميل صاحبها، والفني المسموح له |
+| `offers` | `id, request_id, category_id, area_id, provider_id, price_piasters, arrival_at, deposit_piasters, cancellation_fee_piasters, status` | عميل الطلب، والفني صاحبها |
+| `negotiations` | `id, request_id, offer_id, customer_id, provider_id, customer_name, provider_name, status` | الطرفان |
+| `proposals` | `negotiation_id, version, author_id, price_piasters, arrival_at, deposit_piasters` | الطرفان |
+| `chat_messages` | `id, negotiation_id, sender_id, body, image_path, created_at` | الطرفان والمحادثة مفتوحة |
+| `bookings` | `id, request_id, negotiation_id, category_id, area_id, customer_id, provider_id, customer_name, provider_name, price_piasters, appointment_at, deposit_piasters, cancellation_fee_piasters, payment_method, status, completion_requested_at, customer_said_done, cancelled_by, cancel_reason` | الطرفان |
+| `reviews` | `id, booking_id, provider_id, overall, quality, punctuality, professionalism, comment, reply, created_at` | الجميع |
+| `notifications` | `id, audience, type, data, read_at, created_at` | صاحبها |
+| `commission_entries` | `id, booking_id, kind, amount_piasters, created_at` | الفني صاحبها |
+
+**الفني المسموح له بقراءة الطلب:** المؤهل حسب 5.2 في الخطة والطلب `open`، أو صاحب عرض `active` أو تفاوض أو حجز لم ينته. الفني الذي سبق أن ألغى حجزًا على الطلب ليس مؤهلًا له. بعد الإغلاق أو الإلغاء يفقد الفني الوصول للعنوان والصور، وتكفي بيانات `bookings` لعرض السجل.
+
+### 2.4 الـRPC
+
+**مشتركة**
+
+| الدالة | الوصف |
+|---|---|
+| `complete_profile(p_full_name)` | حفظ الاسم أول مرة |
+| `get_request(p_request_id)` | الطلب مع العنوان ومسارات الصور واسم العميل |
+| `propose(p_negotiation_id, p_price_piasters, p_arrival_at, p_deposit_piasters)` | اقتراح جديد، ترجع رقم الإصدار. إذا كانت الحالة `agreed` تعود `active` |
+| `accept_proposal(p_negotiation_id, p_version)` | قبول آخر اقتراح للطرف الآخر، فتصبح `agreed` |
+| `end_negotiation(p_negotiation_id)` | إنهاء، ويعود العرض `active` |
+| `send_message(p_negotiation_id, p_body, p_image_path)` | المحادثة مفتوحة طوال التفاوض والحجز غير المنتهي |
+| `cancel_booking(p_booking_id, p_reason, p_note)` | القواعد تختلف حسب الطرف |
+| `mark_notifications_read(p_audience, p_ids)` | `p_ids = null` تعني كل إشعارات هذا التطبيق |
+
+**العميل**
+
+| الدالة | الوصف |
+|---|---|
+| `set_default_address(p_address_id)` | عنوان افتراضي واحد |
+| `create_request(p_category_id, p_description, p_address, p_window_start, p_window_end, p_media_paths)` | `p_address` نسخة `jsonb` بنفس أعمدة العنوان. ترجع `request_id` |
+| `cancel_request(p_request_id, p_reason, p_note)` | للطلب `open` فقط |
+| `reschedule_request(p_request_id, p_window_start, p_window_end)` | بعد إلغاء الفني وقبل `renewal_deadline` |
+| `list_providers(p_category_id, p_area_id)` | تصفح، والترتيب يتغير يوميًا وليس بالتقييم |
+| `get_provider_public(p_provider_id)` | الاسم والنبذة والتخصصات والمناطق ومتوسط التقييم وعدده والطلبات المكتملة و`is_new` |
+| `list_offers(p_request_id)` | العروض مع اسم الفني وتقييمه و`is_new` |
+| `start_negotiation(p_offer_id)` | ترجع `negotiation_id`. شروط العرض تصبح الاقتراح رقم 1 باسم الفني |
+| `confirm_booking(p_negotiation_id, p_version, p_payment_method)` | ترجع `booking_id`. تكرار النداء يرجع نفس الحجز |
+| `issue_arrival_code(p_booking_id)` | ترجع `code` و`expires_at`، والحالة `on_the_way` فقط |
+| `respond_completion(p_booking_id, p_done)` | `true` يغلق فورًا، `false` يُسجَّل فقط |
+| `submit_review(p_booking_id, p_overall, p_quality, p_punctuality, p_professionalism, p_comment)` | مرة واحدة بعد `completed` |
+
+**الفني**
+
+| الدالة | الوصف |
+|---|---|
+| `submit_provider_profile(p_full_name, p_bio, p_category_ids, p_area_ids, p_id_front_path, p_id_back_path)` | تسجيل أو إعادة إرسال بعد الرفض، فتصبح `pending` |
+| `update_provider_profile(p_bio, p_category_ids, p_area_ids)` | دون مراجعة جديدة |
+| `add_portfolio_image(p_path)`, `delete_portfolio_image(p_id)` | الحد من `settings` |
+| `list_available_requests()` | الطلبات المناسبة مع اسم العميل و`has_my_offer` |
+| `submit_offer(p_request_id, p_price_piasters, p_arrival_at, p_deposit_piasters, p_cancellation_fee_piasters)` | الموعد داخل فترة العميل وغير متعارض |
+| `withdraw_offer(p_offer_id)` | للعرض `active` دون تفاوض مفتوح |
+| `start_trip(p_booking_id)` | `confirmed` ← `on_the_way` |
+| `confirm_arrival(p_booking_id, p_code)` | ترجع `{ok, error}`، انظر الملاحظة |
+| `start_work(p_booking_id)` | `arrived` ← `in_progress` |
+| `request_completion(p_booking_id)` | `in_progress` ← `awaiting_confirmation` |
+| `resume_work(p_booking_id)` | `awaiting_confirmation` ← `in_progress` |
+| `reply_review(p_review_id, p_body)` | رد واحد نهائي |
+| `get_wallet()` | `debt_piasters`, `limit_piasters`, `is_blocked` |
+| `settle_debt_demo()` | سداد تجريبي يصفّر المديونية |
+
+**الإدارة**
+
+| الدالة | الوصف |
+|---|---|
+| `admin_list_providers(p_status)` | القائمة مع الاسم والهاتف وتاريخ الإرسال |
+| `admin_get_provider(p_provider_id)` | كل البيانات ومسارات صورتي البطاقة |
+| `admin_review_provider(p_provider_id, p_approve, p_reason)` | السبب إلزامي عند الرفض |
+
+**ملاحظة `confirm_arrival`:** الكود الخاطئ يجب أن يزيد عدد المحاولات. استخدام `raise exception` يلغي هذه الزيادة مع الـtransaction، لذلك ترجع الدالة `{"ok": false, "error": "CODE_INVALID"}` بدل رفع خطأ.
+
+### 2.5 أكواد الأخطاء
+
+`NOT_AUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `INVALID_INPUT`, `INVALID_TRANSITION`, `PROVIDER_NOT_VERIFIED`, `PROVIDER_BLOCKED` (المديونية), `REQUEST_NOT_OPEN`, `OFFER_EXISTS`, `NEGOTIATION_ACTIVE`, `NOT_YOUR_TURN`, `TERMS_CHANGED`, `NOT_AGREED`, `ARRIVAL_PASSED`, `OUTSIDE_WINDOW`, `PROVIDER_TIME_CONFLICT`, `CODE_INVALID`, `CODE_EXPIRED`, `TOO_EARLY`, `CHAT_CLOSED`, `ALREADY_REVIEWED`, `ALREADY_REPLIED`, `LIMIT_REACHED`.
+
+### 2.6 الإشعارات
+
+القاعدة تخزن النوع والبيانات، والتطبيق يكتب النص حسب اللغة. `data` تحمل المعرفات المطلوبة للفتح.
+
+| `audience` | `type` | يفتح |
+|---|---|---|
+| `customer` | `offer_received`, `request_needs_new_time` | الطلب |
+| `customer` | `request_expired_no_offers`, `request_expired_no_agreement`, `request_expired_no_new_time` | طلب جديد |
+| `customer` | `booking_status_changed`, `completion_requested`, `booking_cancelled` | الحجز |
+| `provider` | `request_available`, `offer_closed`, `request_reopened` | الطلب، أو القائمة إذا لم يعد متاحًا |
+| `provider` | `booking_confirmed`, `customer_not_done`, `booking_cancelled` | الحجز |
+| `provider` | `account_verified`, `account_rejected` | حالة الحساب |
+| `provider` | `review_received`, `debt_limit_reached` | التقييمات، المحفظة |
+| الاثنان | `proposal_received`, `proposal_accepted`, `negotiation_ended`, `message_received` | التفاوض |
+
+### 2.7 Storage
+
+| الـbucket | النوع | القراءة |
+|---|---|---|
+| `portfolio` | عام | الجميع |
+| `request-media` | خاص | من يستطيع قراءة الطلب |
+| `chat-media` | خاص | طرفا المحادثة وهي مفتوحة |
+| `identity` | خاص | الإدارة فقط |
+
+المسار دائمًا `{user_id}/{uuid}.jpg`، ولا يرفع المستخدم إلا داخل مجلده. صور فقط، بحد أقصى 5MB.
+
+### 2.8 Realtime
+
+مفعّل على: `notifications`, `service_requests`, `offers`, `negotiations`, `proposals`, `chat_messages`, `bookings`. التطبيق يعيد القراءة أيضًا عند فتحه وعند عودة الاتصال.
+
+## 3. المهام
+
+### F-01 هيكل المستودع
+
+- Dart workspace فيه `apps/customer` و`apps/provider` و`packages/shared`، ومشروع Vite React TypeScript في `apps/admin`.
+- `supabase init`، وربط المشروع، وتجهيز PGlite مع ملف يضيف `auth.uid()` وأدوار `anon` و`authenticated`.
+- الإعدادات من `--dart-define-from-file=env.json`، مع `env.example.json` فيه أسماء المفاتيح دون قيم. الملفات الحقيقية في `.gitignore`.
+- GitHub Actions يشغّل أوامر القسم 4.
+
+**القبول:** المشاريع الثلاثة تعمل فارغة، والأوامر تنجح، و`npx supabase db push` يعمل على المشروع المستضاف دون Docker. إذا احتاج Docker، توقف واذكر ذلك.
+
+### F-02 التصميم والدخول (`packages/shared`)
+
+- Theme فاتح: العميل `#0F766E` والفني `#1E3A5F`، ولون مساعد `#F59E0B`، وخط Cairo ملف داخل المشروع.
+- مكونات: أزرار، حقول، بطاقات، شارة حالة، تقييم بالنجوم، Timeline، وحالات التحميل والفراغ والخطأ.
+- ملفات ARB عربي وإنجليزي، والعربية هي الافتراضية، والاختيار محفوظ.
+- شاشة رقم الموبايل ثم OTP، وزر «جرّب الآن» يدخل بالحساب التجريبي مباشرة.
+- أدوات مشتركة: عرض السعر من القرش، والوقت بتوقيت القاهرة، وتحويل أكواد الأخطاء إلى رسائل.
+
+**القبول:** تغيير اللغة يقلب الاتجاه. رقم غير تجريبي يعرض رسالة مفهومة بدل خطأ تقني.
+
+### F-03 الحسابات والفنيون
+
+- الجداول والـRPC الخاصة بـ`profiles` والفني والإدارة وصور الأعمال، وجدول `notifications`، والـbuckets، والـmodels والـrepositories المقابلة في `shared`.
+- `is_admin` لا يتغير من أي تطبيق.
+
+**القبول:** غير المسؤول لا يقرأ `provider_verifications` ولا ملفات `identity`، ولا يستطيع توثيق نفسه.
+
+### F-04 الطلبات والمطابقة والإشعارات
+
+- العناوين والطلبات، والقسم 5.2 من الخطة، والـmodels والـrepositories.
+- مركز إشعارات مشترك في `shared` يعرض إشعارات التطبيق الحالي ويستقبل callback للفتح.
+
+**القبول:** كل حالات 5.2 لها اختبارات ناجحة. الفني غير المؤهل أو غير الموثق لا يقرأ الطلب من الجدول أو الـRPC. الفني لا يرى طلبًا أنشأه بنفسه.
+
+### F-05 العروض والتفاوض والمحادثة
+
+- الجداول والـRPC، وشاشة محادثة مشتركة في `shared` (نص وصور)، وبطاقة اقتراح قابلة لإعادة الاستخدام.
+
+**القبول:** تفاوض واحد مفتوح لكل طلب. لا يقبل الطرف اقتراحه. قبول إصدار قديم يرجع `TERMS_CHANGED`. الفني المدين بـ5000 قرش لا يرسل عرضًا.
+
+### F-06 الحجز والتنفيذ
+
+- `confirm_booking` والـtime blocks وكل انتقالات القسم 5.1 وكود الوصول (5.3).
+- `confirm_booking` تقفل الطلب ثم التفاوض، وتتحقق من كل الشروط، ثم تغلق العروض الأخرى.
+
+**القبول:** كل انتقال غير مسموح يرجع `INVALID_TRANSITION`. حجزان متعارضان لنفس الفني ينجح أولهما فقط. الكود المنتهي أو المستخدم مرفوض، وبعد 5 محاولات يُلغى.
+
+### F-07 الإلغاء والإغلاق والتقييم والعمولة
+
+- `cancel_booking` حسب قواعد القسم 4 في الخطة، و`run_scheduled_tasks()` (5.4)، والتقييم والرد، والعمولة عند `completed` فقط.
+- `customer_absent` متاح في `on_the_way` بعد 15 دقيقة من الموعد، ويحوّل الطلب إلى `cancelled`. قبلها يرجع `TOO_EARLY`.
+- `cron.schedule` في migration مستقلة تتخطاها اختبارات PGlite.
+
+**القبول:** سعر 50000 قرش ينتج عمولة 1000. عند مديونية 4999 يُسمح وعند 5000 يُمنع. رد `false` لا يغير موعد الإغلاق. الإلغاء أثناء الشغل متاح للعميل فقط ودون عمولة. إلغاء الفني يعيد الطلب `open` مع `renewal_deadline`، ولا يظهر له نفس الطلب مرة أخرى.
+
+### F-08 بيانات العرض
+
+- `scripts/seed.mjs` ينشئ حسابات Auth من `.env`، و`supabase/seed.sql` يضيف المناطق والتخصصات، ودالة `reset_demo_data()` تعيد بيانات العرض وتعمل يوميًا.
+- الحسابات: عميلان، و5 فنيين (منهم واحد `pending` وواحد جديد دون تقييمات)، ومسؤول بالبريد وكلمة مرور. الأسماء والصور وهمية، وصورة البطاقة نموذجية مكتوب عليها «نموذج».
+- طلبات وحجوزات في كل الحالات، بأوقات نسبية من الوقت الحالي.
+
+**القبول:** تشغيل السكربت مرتين لا يكرر البيانات. بعد الضبط يجد الحساب التجريبي شيئًا مفيدًا في كل شاشة رئيسية.
+
+### F-09 تجهيز العرض النهائي
+
+بعد انتهاء مهام التطبيقات الثلاثة. نفّذ القسم 8 من الخطة: ملفا APK، وREADME بالإنجليزية بالصور.
+
+رفع الملفات على GitHub Releases يحتاج موافقة صاحب المشروع وقت التنفيذ. الفيديو يسجله صاحب المشروع، ويجهز الـAgent سيناريو من 6 خطوات.
+
+**القبول:** رحلة كاملة بملفي APK: طلب ← عرض ← تفاوض ← حجز ← كود وصول ← إنهاء ← تقييم.
+
+## 4. الفحص
+
+```bash
+node --test "supabase/tests/**/*.test.mjs"
+dart format --output=none --set-exit-if-changed apps packages
+flutter analyze
+flutter test        # من داخل packages/shared
+```
+
+**التقرير:** الملفات المتغيرة، نتيجة كل أمر، تغييرات العقد، وما لم يُختبر.

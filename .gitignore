@@ -1,0 +1,40 @@
+# Local configuration and secrets
+env.json
+.env
+.env.*
+!.env.example
+
+# Editors
+.idea/
+*.iml
+
+# Flutter and Dart
+.dart_tool/
+.flutter-plugins-dependencies
+/apps/*/build/
+/packages/*/build/
+coverage/
+
+# Android: local files and files that Flutter regenerates
+.gradle/
+.kotlin/
+.cxx/
+local.properties
+gradlew
+gradlew.bat
+gradle-wrapper.jar
+GeneratedPluginRegistrant.java
+
+# Android signing
+key.properties
+*.jks
+*.keystore
+
+# Node
+node_modules/
+/apps/admin/dist/
+*.log
+
+# Supabase CLI
+/supabase/.temp/
+/supabase/.branches/

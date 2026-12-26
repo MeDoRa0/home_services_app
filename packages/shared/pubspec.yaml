@@ -1,0 +1,17 @@
+name: shared
+description: Code shared by the Bytk Tamam customer and provider apps.
+publish_to: none
+
+environment:
+  sdk: ^3.14.4
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.14.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

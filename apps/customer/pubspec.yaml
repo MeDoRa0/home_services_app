@@ -1,0 +1,24 @@
+name: customer_app
+description: Bytk Tamam customer app.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.4
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  material_ui: ^1.14.0
+  shared:
+    path: ../../packages/shared
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
