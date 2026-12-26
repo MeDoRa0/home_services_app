@@ -7,11 +7,29 @@ environment:
 
 resolution: workspace
 
+flutter:
+  uses-material-design: true
+  generate: true
+
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo.ttf
+
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  intl: ^0.20.3
   material_ui: ^1.14.0
+  shared_preferences: ^2.5.6
+  supabase_flutter: ^2.18.6
+  timezone: ^0.11.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  http: ^1.7.0
+  shared_preferences_platform_interface: ^2.4.2

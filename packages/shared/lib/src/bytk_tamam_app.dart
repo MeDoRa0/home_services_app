@@ -1,27 +1,38 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_config.dart';
+import 'l10n/locale_controller.dart';
+import 'l10n/shared_localizations.dart';
+import 'theme/app_theme.dart';
 
-/// Root widget of both apps: right-to-left, and shows a readable message
-/// instead of [home] when the configuration is incomplete.
-class BytkTamamApp extends StatelessWidget {
+/// Root widget of both apps: applies the brand theme and the chosen language,
+/// and shows a readable message instead of [home] when the configuration is
+/// incomplete.
+class BytkTamamApp extends ConsumerWidget {
   const BytkTamamApp({
     super.key,
+    required this.brand,
     required this.title,
     required this.config,
     required this.home,
   });
 
+  final AppBrand brand;
   final String title;
   final AppConfig config;
   final Widget home;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp(
       title: title,
-      builder: (context, child) =>
-          Directionality(textDirection: TextDirection.rtl, child: child!),
+      // The debug ribbon would cover the language toggle.
+      debugShowCheckedModeBanner: false,
+      theme: buildAppTheme(brand),
+      locale: ref.watch(localeProvider),
+      supportedLocales: SharedLocalizations.supportedLocales,
+      localizationsDelegates: SharedLocalizations.localizationsDelegates,
       home: _homeOrConfigError(),
     );
   }
@@ -46,12 +57,15 @@ class _ConfigErrorScreen extends StatelessWidget {
     return Scaffold(
       body: Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsetsDirectional.all(AppSpacing.xl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('إعدادات التطبيق ناقصة. أضف القيم التالية:'),
-              const SizedBox(height: 12),
+              Text(
+                SharedLocalizations.of(context).configMissing,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppSpacing.md),
               for (final key in missingKeys)
                 Text(key, textDirection: TextDirection.ltr),
             ],

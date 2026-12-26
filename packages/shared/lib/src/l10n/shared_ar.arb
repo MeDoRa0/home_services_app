@@ -1,0 +1,86 @@
+{
+  "@@locale": "ar",
+  "otherLanguageName": "English",
+  "@otherLanguageName": {
+    "description": "Name of the language the toggle switches to, written in that language."
+  },
+  "loading": "جارٍ التحميل",
+  "retry": "إعادة المحاولة",
+  "configMissing": "إعدادات التطبيق ناقصة. أضف القيم التالية:",
+  "price": "{amount} ج.م",
+  "@price": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "dateWithTime": "{date}، {time}",
+  "@dateWithTime": {
+    "placeholders": {
+      "date": { "type": "String" },
+      "time": { "type": "String" }
+    }
+  },
+  "ratingValue": "التقييم {value} من 5",
+  "@ratingValue": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "ratingStars": "{count, plural, =1{نجمة واحدة} =2{نجمتان} other{{count} نجوم}}",
+  "@ratingStars": {
+    "description": "Label of one star in the rating input, from 1 to 5.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "stepDone": "تمت",
+  "stepCurrent": "الخطوة الحالية",
+  "stepUpcoming": "لم تبدأ بعد",
+  "signInPrompt": "اكتب رقم موبايلك لنرسل لك كود الدخول.",
+  "phoneLabel": "رقم الموبايل",
+  "sendCode": "إرسال الكود",
+  "tryDemo": "جرّب الآن",
+  "codeSentTo": "أرسلنا كودًا من 6 أرقام إلى:",
+  "codeLabel": "كود الدخول",
+  "confirmCode": "تأكيد",
+  "changePhone": "تغيير الرقم",
+  "resendCode": "إعادة إرسال الكود",
+  "resendCodeIn": "إعادة الإرسال بعد {time}",
+  "@resendCodeIn": {
+    "description": "Shown while the user waits. The time is minutes and seconds, such as 0:45.",
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "signOut": "تسجيل الخروج",
+  "errorPhoneInvalid": "اكتب رقم موبايل مصري صحيح، مثل 01012345678.",
+  "errorLoginCode": "الكود غير صحيح أو انتهت صلاحيته. راجعه أو اطلب كودًا جديدًا.",
+  "errorNoSms": "هذه نسخة تجريبية لا ترسل رسائل SMS حقيقية، لذلك لا يمكن الدخول بهذا الرقم.",
+  "errorNoSmsUseDemo": "هذه نسخة تجريبية لا ترسل رسائل SMS حقيقية. اضغط «جرّب الآن» للدخول بحساب تجريبي.",
+  "errorTooManyAttempts": "محاولات كثيرة. انتظر دقيقة ثم حاول مرة أخرى.",
+  "errorNoConnection": "تعذّر الاتصال. تأكد من الإنترنت ثم حاول مرة أخرى.",
+  "errorGeneric": "حدث خطأ. حاول مرة أخرى.",
+  "errorNotAuthenticated": "انتهت جلستك. سجّل الدخول مرة أخرى.",
+  "errorForbidden": "غير مسموح لحسابك بتنفيذ هذا الإجراء.",
+  "errorNotFound": "ما تبحث عنه لم يعد موجودًا. ارجع وحدّث الصفحة.",
+  "errorInvalidInput": "بعض البيانات غير صحيحة. راجعها وحاول مرة أخرى.",
+  "errorInvalidTransition": "تغيّرت الحالة، ولا يمكن تنفيذ هذه الخطوة الآن. حدّث الصفحة لترى آخر حالة.",
+  "errorProviderNotVerified": "حساب الفني لم تتم الموافقة عليه بعد. انتظر موافقة الإدارة.",
+  "errorProviderBlocked": "لا يمكن إرسال عروض أو تثبيت حجوزات جديدة مع هذا الفني الآن بسبب عمولات مستحقة. يستطيع الفني سدادها من المحفظة.",
+  "errorRequestNotOpen": "هذا الطلب لم يعد مفتوحًا. حدّث الصفحة لترى آخر حالة.",
+  "errorOfferExists": "لديك عرض على هذا الطلب بالفعل. اسحب عرضك الحالي لإرسال عرض جديد.",
+  "errorNegotiationActive": "يوجد تفاوض مفتوح الآن. أكمله أو أنهِه أولًا.",
+  "errorNotYourTurn": "ليس دورك الآن. انتظر رد الطرف الآخر.",
+  "errorTermsChanged": "تغيّرت الشروط. راجع آخر اقتراح ثم حاول مرة أخرى.",
+  "errorNotAgreed": "لم يتم الاتفاق على الشروط بعد. يجب قبول آخر اقتراح أولًا.",
+  "errorArrivalPassed": "موعد الوصول فات. اتفقا على موعد جديد.",
+  "errorOutsideWindow": "الموعد خارج الفترة التي اختارها العميل. اختر موعدًا داخلها.",
+  "errorProviderTimeConflict": "لدى الفني حجز آخر قريب من هذا الموعد. اختر موعدًا آخر.",
+  "errorCodeInvalid": "الكود غير صحيح. راجعه وحاول مرة أخرى.",
+  "errorCodeExpired": "انتهت صلاحية الكود. اطلب من العميل كودًا جديدًا.",
+  "errorTooEarly": "الوقت ما زال مبكرًا لهذا الإجراء. انتظر قليلًا ثم حاول مرة أخرى.",
+  "errorChatClosed": "المحادثة مغلقة، ولا يمكن إرسال رسائل جديدة.",
+  "errorAlreadyReviewed": "أرسلت تقييمك من قبل، ولا يمكن تغييره.",
+  "errorAlreadyReplied": "أرسلت ردك على هذا التقييم من قبل، ولا يمكن تغييره.",
+  "errorLimitReached": "وصلت إلى الحد الأقصى. احذف عنصرًا قديمًا لإضافة عنصر جديد."
+}

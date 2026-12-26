@@ -25,6 +25,8 @@ The Flutter projects form one Dart pub workspace with a single `pubspec.lock` at
 
 Copy `env.example.json` to `env.json` in the repository root and fill in the values. `env.json` is ignored by Git.
 
+`DEMO_CUSTOMER_PHONE`, `DEMO_PROVIDER_PHONE` and `DEMO_OTP` are optional. They are public demo accounts, not secrets: phones in international format (`+20...`) and their code, added as test numbers in Supabase Auth. Without them the "Try the demo" button is hidden.
+
 ```bash
 flutter pub get
 cd apps/customer        # or apps/provider
