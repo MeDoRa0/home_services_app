@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/supabase_request.dart';
+import '../data/table_changes.dart';
 import 'app_notification.dart';
 
 final notificationRepositoryProvider = Provider<NotificationRepository>(
@@ -21,6 +22,9 @@ abstract interface class NotificationRepository {
   });
 
   Future<int> getUnreadCount(NotificationAudience audience);
+
+  /// Emits when the other methods may have new answers.
+  Stream<void> changes(NotificationAudience audience);
 
   Future<void> markRead(NotificationAudience audience, List<String> ids);
 
@@ -63,6 +67,15 @@ class SupabaseNotificationRepository implements NotificationRepository {
         .eq('user_id', requireUserId(_client))
         .eq('audience', audience.name)
         .isFilter('read_at', null),
+  );
+
+  /// Also emits for the other audience, as Realtime was given one filter.
+  @override
+  Stream<void> changes(NotificationAudience audience) => tableChanges(
+    _client,
+    table: 'notifications',
+    column: 'user_id',
+    value: requireUserId(_client),
   );
 
   @override

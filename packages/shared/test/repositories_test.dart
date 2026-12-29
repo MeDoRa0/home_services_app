@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -259,6 +261,249 @@ void main() {
         'https://example.supabase.co/storage/v1/object/public/portfolio/'
         'p1/one.jpg',
       );
+    });
+  });
+
+  group('addresses', () {
+    const columns =
+        'id,label,area_id,street,building,floor,apartment,landmark,lat,lng,'
+        'is_default';
+    const row = {
+      'id': 'd1',
+      'label': 'المنزل',
+      'area_id': 'a1',
+      'street': 'شارع 9',
+      'building': '12',
+      'floor': '3',
+      'apartment': null,
+      'landmark': null,
+      // PostgreSQL sends a whole number without a decimal point.
+      'lat': 30,
+      'lng': 31.25,
+      'is_default': true,
+    };
+    const written = {
+      'label': 'المنزل',
+      'area_id': 'a1',
+      'street': 'شارع 9',
+      'building': '12',
+      'floor': '3',
+      'apartment': null,
+      'landmark': null,
+      'lat': null,
+      'lng': null,
+    };
+    const address = Address(
+      areaId: 'a1',
+      street: ' شارع 9',
+      building: '12 ',
+      floor: '3',
+      apartment: '',
+    );
+
+    test('reads the own ones, the default first', () async {
+      final supabase = await signedIn(
+        (_) => json([
+          row,
+          {...row, 'id': 'd2', 'lat': null, 'lng': null, 'is_default': false},
+        ]),
+      );
+
+      final [first, second] = await SupabaseAddressRepository(supabase.client)
+          .getAddresses();
+
+      expectQuery(supabase, 'addresses', {
+        'select': columns,
+        'user_id': 'eq.$userId',
+        'order':
+            'is_default.desc.nullslast,created_at.asc.nullslast,'
+            'id.asc.nullslast',
+      });
+      expect(first.label, 'المنزل');
+      expect(first.isDefault, isTrue);
+      expect(first.address.floor, '3');
+      expect(first.address.pin, (lat: 30.0, lng: 31.25));
+      expect(second.address.pin, isNull);
+    });
+
+    test('adds and changes one, with trimmed texts', () async {
+      final supabase = await signedIn(
+        (request) => json(request.method == 'PATCH' ? [row] : row),
+      );
+      final repository = SupabaseAddressRepository(supabase.client);
+
+      await repository.add(label: ' المنزل', address: address);
+      await repository.update('d1', label: 'المنزل ', address: address);
+
+      expect(supabase.calls, [
+        'POST /rest/v1/addresses',
+        'PATCH /rest/v1/addresses',
+      ]);
+      expect(supabase.requests.last.url.queryParameters['id'], 'eq.d1');
+      for (final request in supabase.requests) {
+        expect(jsonDecode(request.body), written);
+      }
+    });
+
+    test('changing one that was deleted is NOT_FOUND', () async {
+      final supabase = await signedIn((_) => json(<Object>[]));
+
+      await expectLater(
+        SupabaseAddressRepository(supabase.client)
+            .update('d1', label: 'المنزل', address: address),
+        throwsA(isA<DataFailure>().having((e) => e.code, 'code', 'NOT_FOUND')),
+      );
+    });
+
+    test('deletes by id', () async {
+      final supabase = await signedIn((_) => noContent);
+
+      await SupabaseAddressRepository(supabase.client).delete('d1');
+
+      expectQuery(supabase, 'addresses', {'id': 'eq.d1'}, method: 'DELETE');
+    });
+  });
+
+  group('requests', () {
+    const row = {
+      'id': 'r1',
+      'customer_id': userId,
+      'category_id': 'c1',
+      'description': 'حنفية',
+      'area_id': 'a1',
+      'window_start': '2026-03-01T12:00:00+02:00',
+      'window_end': '2026-03-01T14:00:00+02:00',
+      'status': 'open',
+      'renewal_deadline': null,
+      'created_at': '2026-02-28T10:00:00+00:00',
+    };
+
+    test('reads the own ones that did not expire', () async {
+      final supabase = await signedIn(
+        (_) => json([
+          row,
+          {...row, 'renewal_deadline': '2026-03-02T10:00:00+00:00'},
+        ]),
+      );
+
+      final [first, second] = await SupabaseRequestRepository(supabase.client)
+          .getOwnRequests();
+
+      expectQuery(supabase, 'service_requests', {
+        'select':
+            'id,customer_id,category_id,description,area_id,window_start,'
+            'window_end,status,renewal_deadline,created_at',
+        'customer_id': 'eq.$userId',
+        'status': 'neq.expired',
+        'order': 'created_at.desc.nullslast,id.desc.nullslast',
+      });
+      expect(first.status, RequestStatus.open);
+      expect(first.windowStart, DateTime.utc(2026, 3, 1, 10));
+      expect(first.windowEnd, DateTime.utc(2026, 3, 1, 12));
+      expect(first.renewalDeadline, isNull);
+      expect(second.renewalDeadline, DateTime.utc(2026, 3, 2, 10));
+    });
+
+    test('parses the details', () async {
+      final supabase = await signedIn(
+        (_) => json({
+          ...row,
+          'customer_name': 'منى',
+          'address': {
+            'area_id': 'a1',
+            'street': 'شارع 9',
+            'building': '12',
+            'floor': null,
+            'apartment': null,
+            'landmark': 'أمام المدرسة',
+            'lat': 29.96,
+            'lng': 31.25,
+          },
+          'media_paths': ['$userId/one.jpg'],
+        }),
+      );
+
+      final details = await SupabaseRequestRepository(supabase.client)
+          .getRequest('r1');
+
+      expect(details.request.id, 'r1');
+      expect(details.customerName, 'منى');
+      expect(details.address.landmark, 'أمام المدرسة');
+      expect(details.address.pin, (lat: 29.96, lng: 31.25));
+      expect(details.mediaPaths, ['$userId/one.jpg']);
+    });
+
+    test('parses the ones available to a provider', () async {
+      final supabase = await signedIn(
+        (_) => json([
+          {
+            'request_id': 'r1',
+            'customer_name': 'منى',
+            'category_id': 'c1',
+            'area_id': 'a1',
+            'description': 'حنفية',
+            'window_start': row['window_start'],
+            'window_end': row['window_end'],
+            'created_at': row['created_at'],
+            'has_my_offer': true,
+          },
+        ]),
+      );
+
+      final request = (await SupabaseRequestRepository(
+        supabase.client,
+      ).getAvailableRequests()).single;
+
+      expect(request.id, 'r1');
+      expect(request.customerName, 'منى');
+      expect(request.windowEnd, DateTime.utc(2026, 3, 1, 12));
+      expect(request.hasMyOffer, isTrue);
+    });
+
+    test('makes links to images, and leaves out a missing one', () async {
+      final supabase = await signedIn(
+        (_) => json([
+          {
+            'path': 'u/one.jpg',
+            'signedURL': '/object/sign/request-media/u/one.jpg?token=t',
+            'error': null,
+          },
+          {'path': 'u/two.jpg', 'signedURL': null, 'error': 'Not found'},
+        ]),
+      );
+      final repository = SupabaseRequestRepository(supabase.client);
+
+      expect(await repository.getMediaUrls([]), isEmpty);
+      expect(supabase.requests, isEmpty);
+
+      final urls = await repository.getMediaUrls(['u/one.jpg', 'u/two.jpg']);
+      expect(supabase.calls, ['POST /storage/v1/object/sign/request-media']);
+      expect(urls, [
+        'https://example.supabase.co/storage/v1/object/sign/request-media/'
+            'u/one.jpg?token=t',
+      ]);
+    });
+
+    test('checks every image before it uploads one', () async {
+      final supabase = await signedIn((_) => json('r1'));
+
+      await expectLater(
+        SupabaseRequestRepository(supabase.client).create(
+          categoryId: 'c1',
+          description: 'حنفية',
+          address: const Address(areaId: 'a1', street: 's', building: '1'),
+          windowStart: DateTime.utc(2026, 3, 1, 10),
+          windowEnd: DateTime.utc(2026, 3, 1, 12),
+          images: [
+            jpeg,
+            Uint8List.fromList([1, 2, 3, 4]),
+          ],
+        ),
+        throwsA(
+          isA<DataFailure>().having((e) => e.code, 'code', 'INVALID_INPUT'),
+        ),
+      );
+      expect(supabase.requests, isEmpty);
     });
   });
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../data/fake_requests.dart';
 import 'app_notification.dart';
 import 'notification_repository.dart';
@@ -10,6 +12,17 @@ class FakeNotificationRepository
 
   /// Newest first.
   List<AppNotification> notifications;
+
+  final _changes = StreamController<void>.broadcast();
+
+  /// Adds a notification as if the server had sent it.
+  void receive(AppNotification item) {
+    notifications = [item, ...notifications];
+    _changes.add(null);
+  }
+
+  @override
+  Stream<void> changes(NotificationAudience audience) => _changes.stream;
 
   Iterable<AppNotification> _of(NotificationAudience audience) =>
       notifications.where((item) => item.audience == audience);

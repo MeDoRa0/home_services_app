@@ -107,7 +107,7 @@ test('only admins read ID images and verification rows', async () => {
   assert.deepEqual(await readVerification(admin.id), [{ id_front_path: path }]);
 });
 
-test('nobody reads request-media or chat-media through the API yet', async () => {
+test('nobody reads chat-media yet, or a request image that no request uses', async () => {
   const user = await createCustomer(db);
   const admin = await createAdmin(db);
   for (const bucket of ['request-media', 'chat-media']) {

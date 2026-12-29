@@ -227,6 +227,162 @@ abstract class SharedLocalizations {
   /// **'تسجيل الخروج'**
   String get signOut;
 
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد إشعارات'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notificationsMarkAllRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الكل كمقروء'**
+  String get notificationsMarkAllRead;
+
+  /// No description provided for @notificationsMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض المزيد'**
+  String get notificationsMore;
+
+  /// No description provided for @notificationUnread.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مقروء'**
+  String get notificationUnread;
+
+  /// No description provided for @notificationOfferReceived.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلك عرض جديد على طلبك.'**
+  String get notificationOfferReceived;
+
+  /// No description provided for @notificationRequestNeedsNewTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغى الفني الحجز. اختر موعدًا جديدًا قبل انتهاء المهلة.'**
+  String get notificationRequestNeedsNewTime;
+
+  /// No description provided for @notificationRequestExpiredNoOffers.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى موعد طلبك دون عروض. يمكنك إنشاء طلب جديد.'**
+  String get notificationRequestExpiredNoOffers;
+
+  /// No description provided for @notificationRequestExpiredNoAgreement.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى موعد طلبك دون اتفاق. يمكنك إنشاء طلب جديد.'**
+  String get notificationRequestExpiredNoAgreement;
+
+  /// No description provided for @notificationRequestExpiredNoNewTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت مهلة اختيار موعد جديد لطلبك. يمكنك إنشاء طلب جديد.'**
+  String get notificationRequestExpiredNoNewTime;
+
+  /// No description provided for @notificationBookingStatusChanged.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيّرت حالة حجزك.'**
+  String get notificationBookingStatusChanged;
+
+  /// No description provided for @notificationCompletionRequested.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنهى الفني الشغل. هل انتهت الخدمة؟'**
+  String get notificationCompletionRequested;
+
+  /// No description provided for @notificationBookingCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء الحجز.'**
+  String get notificationBookingCancelled;
+
+  /// No description provided for @notificationRequestAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوجد طلب جديد يناسبك.'**
+  String get notificationRequestAvailable;
+
+  /// No description provided for @notificationOfferClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرضك على أحد الطلبات لم يعد متاحًا.'**
+  String get notificationOfferClosed;
+
+  /// No description provided for @notificationRequestReopened.
+  ///
+  /// In ar, this message translates to:
+  /// **'عاد طلب يناسبك مفتوحًا للعروض.'**
+  String get notificationRequestReopened;
+
+  /// No description provided for @notificationBookingConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد العميل الحجز.'**
+  String get notificationBookingConfirmed;
+
+  /// No description provided for @notificationCustomerNotDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'قال العميل إن الخدمة لم تنتهِ بعد.'**
+  String get notificationCustomerNotDone;
+
+  /// No description provided for @notificationAccountVerified.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت الموافقة على حسابك. يمكنك الآن استقبال الطلبات.'**
+  String get notificationAccountVerified;
+
+  /// No description provided for @notificationAccountRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تتم الموافقة على حسابك. راجع السبب وأعد الإرسال.'**
+  String get notificationAccountRejected;
+
+  /// No description provided for @notificationReviewReceived.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلك تقييم جديد.'**
+  String get notificationReviewReceived;
+
+  /// No description provided for @notificationDebtLimitReached.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت مديونيتك إلى الحد الأقصى. سددها لإرسال عروض جديدة.'**
+  String get notificationDebtLimitReached;
+
+  /// No description provided for @notificationProposalReceived.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلك اقتراح جديد في التفاوض.'**
+  String get notificationProposalReceived;
+
+  /// No description provided for @notificationProposalAccepted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم قبول اقتراحك.'**
+  String get notificationProposalAccepted;
+
+  /// No description provided for @notificationNegotiationEnded.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى التفاوض.'**
+  String get notificationNegotiationEnded;
+
+  /// No description provided for @notificationMessageReceived.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلتك رسالة جديدة.'**
+  String get notificationMessageReceived;
+
+  /// No description provided for @notificationUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك تحديث جديد.'**
+  String get notificationUnknown;
+
   /// No description provided for @errorPhoneInvalid.
   ///
   /// In ar, this message translates to:

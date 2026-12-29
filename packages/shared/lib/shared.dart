@@ -1,3 +1,5 @@
+export 'src/addresses/address.dart';
+export 'src/addresses/address_repository.dart';
 export 'src/app_config.dart';
 export 'src/auth/auth_gate.dart';
 export 'src/auth/auth_repository.dart';
@@ -11,6 +13,9 @@ export 'src/data/data_failure.dart';
 export 'src/l10n/locale_controller.dart';
 export 'src/l10n/shared_localizations.dart';
 export 'src/notifications/app_notification.dart';
+export 'src/notifications/notification_center.dart';
+export 'src/notifications/notification_feed.dart'
+    show unreadNotificationCountProvider;
 export 'src/notifications/notification_repository.dart';
 export 'src/profile/profile.dart';
 export 'src/profile/profile_repository.dart';
@@ -19,6 +24,8 @@ export 'src/provider_account/provider_account_repository.dart';
 export 'src/provider_account/provider_profile.dart';
 export 'src/provider_directory/provider_directory_repository.dart';
 export 'src/provider_directory/provider_summary.dart';
+export 'src/requests/request_repository.dart';
+export 'src/requests/service_request.dart';
 export 'src/startup.dart';
 export 'src/theme/app_theme.dart';
 export 'src/utils/cairo_time.dart';

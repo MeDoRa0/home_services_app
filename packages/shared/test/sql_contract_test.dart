@@ -93,6 +93,69 @@ void main() {
               SupabaseProviderDirectoryRepository(client).getProvider('p1'),
           {'p_provider_id': 'p1'},
         ),
+        'get_request': (
+          (client) => SupabaseRequestRepository(client).getRequest('r1'),
+          {'p_request_id': 'r1'},
+        ),
+        'set_default_address': (
+          (client) => SupabaseAddressRepository(client).setDefault('d1'),
+          {'p_address_id': 'd1'},
+        ),
+        'create_request': (
+          (client) => SupabaseRequestRepository(client).create(
+            categoryId: 'c1',
+            description: 'حنفية',
+            address: const Address(
+              areaId: 'a1',
+              street: ' شارع 9 ',
+              building: '12',
+              floor: ' ',
+              pin: (lat: 30, lng: 31.5),
+            ),
+            windowStart: DateTime.utc(2026, 3, 1, 10),
+            windowEnd: DateTime.utc(2026, 3, 1, 12),
+            images: [jpeg],
+          ),
+          {
+            'p_category_id': 'c1',
+            'p_description': 'حنفية',
+            'p_address': {
+              'area_id': 'a1',
+              'street': 'شارع 9',
+              'building': '12',
+              'floor': null,
+              'apartment': null,
+              'landmark': null,
+              'lat': 30,
+              'lng': 31.5,
+            },
+            'p_window_start': '2026-03-01T10:00:00.000Z',
+            'p_window_end': '2026-03-01T12:00:00.000Z',
+            'p_media_paths': [startsWith('$userId/')],
+          },
+        ),
+        'cancel_request': (
+          (client) =>
+              SupabaseRequestRepository(client)
+                  .cancel('r1', CustomerCancelReason.other, note: 'سافرت'),
+          {'p_request_id': 'r1', 'p_reason': 'other', 'p_note': 'سافرت'},
+        ),
+        'reschedule_request': (
+          (client) => SupabaseRequestRepository(client).reschedule(
+            'r1',
+            windowStart: DateTime.utc(2026, 3, 1, 10),
+            windowEnd: DateTime.utc(2026, 3, 1, 12),
+          ),
+          {
+            'p_request_id': 'r1',
+            'p_window_start': '2026-03-01T10:00:00.000Z',
+            'p_window_end': '2026-03-01T12:00:00.000Z',
+          },
+        ),
+        'list_available_requests': (
+          (client) => SupabaseRequestRepository(client).getAvailableRequests(),
+          {},
+        ),
         'mark_notifications_read': (
           (client) =>
               SupabaseNotificationRepository(client)
@@ -115,7 +178,8 @@ void main() {
       final request = supabase.requests.singleWhere(
         (request) => request.url.path.contains('/rpc/'),
       );
-      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      // A function without arguments is called with a null body.
+      final body = jsonDecode(request.body) as Map<String, dynamic>? ?? {};
       expect(request.url.path, '/rest/v1/rpc/$function');
       expect(body, arguments);
       expect(body.keys.toSet(), sqlArguments[function]);
@@ -131,6 +195,26 @@ void main() {
     expect(jsonDecode(supabase.requests.single.body), {
       'p_audience': 'provider',
       'p_ids': ['n1'],
+    });
+  });
+
+  test('the statuses and cancel reasons are those of the database', () {
+    final table = RegExp(
+      r'create table public\.service_requests \((.*?)\n\);',
+      dotAll: true,
+    ).firstMatch(sql)![1]!;
+    Set<String> valuesOf(String column) => {
+      for (final match in RegExp("'(\\w+)'").allMatches(
+        RegExp('$column in \\((.*?)\\)', dotAll: true).firstMatch(table)![1]!,
+      ))
+        match[1]!,
+    };
+
+    expect(valuesOf('status'), {
+      for (final status in RequestStatus.values) status.name,
+    });
+    expect(valuesOf('cancel_reason'), {
+      for (final reason in CustomerCancelReason.values) reason.code,
     });
   });
 

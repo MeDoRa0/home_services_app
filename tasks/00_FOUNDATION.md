@@ -60,7 +60,8 @@
 | `provider_verifications` | `provider_id, id_front_path, id_back_path` | الإدارة فقط |
 | `portfolio_images` | `id, provider_id, path` | الجميع |
 | `addresses` | `id, label, area_id, street, building, floor, apartment, landmark, lat, lng, is_default` | صاحبها، وله الإضافة والتعديل والحذف مباشرة |
-| `service_requests` | `id, category_id, description, area_id, window_start, window_end, status, renewal_deadline, created_at` | العميل صاحبها، والفني المسموح له |
+| `service_requests` | `id, customer_id, category_id, description, area_id, window_start, window_end, status, renewal_deadline, created_at` | العميل صاحبها، والفني المسموح له |
+| `request_media` | `request_id, position, path` | من يستطيع قراءة الطلب |
 | `offers` | `id, request_id, category_id, area_id, provider_id, price_piasters, arrival_at, deposit_piasters, cancellation_fee_piasters, status` | عميل الطلب، والفني صاحبها |
 | `negotiations` | `id, request_id, offer_id, customer_id, provider_id, customer_name, provider_name, status` | الطرفان |
 | `proposals` | `negotiation_id, version, author_id, price_piasters, arrival_at, deposit_piasters` | الطرفان |
@@ -72,6 +73,12 @@
 
 **الفني المسموح له بقراءة الطلب:** المؤهل حسب 5.2 في الخطة والطلب `open`، أو صاحب عرض `active` أو تفاوض أو حجز لم ينته. الفني الذي سبق أن ألغى حجزًا على الطلب ليس مؤهلًا له. بعد الإغلاق أو الإلغاء يفقد الفني الوصول للعنوان والصور، وتكفي بيانات `bookings` لعرض السجل.
 
+**أين تُكتب هذه القاعدة:** التأهيل في `private.request_matches` فقط، ومنه تقرأ القائمة والإشعارات. القراءة في `private.provider_request_ids()` فقط، ومنها تقرأ سياسات الجداول والصور و`get_request`. المهام التالية تعدّل هاتين ولا تكرر الشرط.
+
+**عنوان الطلب** نسخة مستقلة داخل `service_requests`، وأعمدته لا تُقرأ من الجدول بل من `get_request`. نفس الحساب قد يكون عميلًا وفنيًا، لذلك يحدد تطبيق العميل دائمًا `customer_id` عند قراءة طلباته.
+
+**العناوين:** أول عنوان يصبح الافتراضي تلقائيًا، و`is_default` لا يتغير بعد ذلك إلا بـ`set_default_address`. حذف الافتراضي يترك المستخدم دون عنوان افتراضي.
+
 ### 2.4 الـRPC
 
 **مشتركة**
@@ -79,7 +86,7 @@
 | الدالة | الوصف |
 |---|---|
 | `complete_profile(p_full_name)` | حفظ الاسم أول مرة أو تعديله. ترجع `id, full_name, phone, is_admin` |
-| `get_request(p_request_id)` | الطلب مع العنوان ومسارات الصور واسم العميل |
+| `get_request(p_request_id)` | أعمدة الطلب في 2.3 مع `customer_name` و`address` (كائن بأعمدة العنوان) و`media_paths` بالترتيب. ترجع `NOT_FOUND` لمن لا يستطيع القراءة |
 | `propose(p_negotiation_id, p_price_piasters, p_arrival_at, p_deposit_piasters)` | اقتراح جديد، ترجع رقم الإصدار. إذا كانت الحالة `agreed` تعود `active` |
 | `accept_proposal(p_negotiation_id, p_version)` | قبول آخر اقتراح للطرف الآخر، فتصبح `agreed` |
 | `end_negotiation(p_negotiation_id)` | إنهاء، ويعود العرض `active` |
@@ -94,7 +101,7 @@
 | `set_default_address(p_address_id)` | عنوان افتراضي واحد |
 | `create_request(p_category_id, p_description, p_address, p_window_start, p_window_end, p_media_paths)` | `p_address` نسخة `jsonb` بنفس أعمدة العنوان. ترجع `request_id` |
 | `cancel_request(p_request_id, p_reason, p_note)` | للطلب `open` فقط |
-| `reschedule_request(p_request_id, p_window_start, p_window_end)` | بعد إلغاء الفني وقبل `renewal_deadline` |
+| `reschedule_request(p_request_id, p_window_start, p_window_end)` | بعد إلغاء الفني وقبل `renewal_deadline`، ثم تصبح `null`. ترجع `INVALID_TRANSITION` لطلب لم يلغه فني، و`REQUEST_NOT_OPEN` بعد المهلة |
 | `list_providers(p_category_id, p_area_id)` | تصفح، والترتيب يتغير يوميًا بتوقيت القاهرة وليس بالتقييم. `null` تعني الكل. ترجع صفوفًا: `provider_id, full_name, bio, categories, rating, reviews_count, completed_count, is_new` |
 | `get_provider_public(p_provider_id)` | نفس حقول `list_providers` مع `areas` و`portfolio` (قائمة `id, path`). للفني الموثق، ولصاحب الملف في أي حالة للمعاينة |
 | `list_offers(p_request_id)` | العروض مع اسم الفني وتقييمه و`is_new` |
@@ -112,7 +119,7 @@
 | `update_provider_profile(p_bio, p_category_ids, p_area_ids)` | للفني `verified` فقط، دون مراجعة جديدة |
 | `add_portfolio_image(p_path)` | ترجع `id` الصورة. الملف يُرفع أولًا، والحد من `settings` |
 | `delete_portfolio_image(p_id)` | تحذف السطر فقط، ثم يحذف التطبيق الملف من Storage |
-| `list_available_requests()` | الطلبات المناسبة مع اسم العميل و`has_my_offer` |
+| `list_available_requests()` | الطلبات المناسبة، الأحدث أولًا، و`PROVIDER_NOT_VERIFIED` لغير الموثق. ترجع صفوفًا: `request_id, customer_name, category_id, area_id, description, window_start, window_end, created_at, has_my_offer` |
 | `submit_offer(p_request_id, p_price_piasters, p_arrival_at, p_deposit_piasters, p_cancellation_fee_piasters)` | الموعد داخل فترة العميل وغير متعارض |
 | `withdraw_offer(p_offer_id)` | للعرض `active` دون تفاوض مفتوح |
 | `start_trip(p_booking_id)` | `confirmed` ← `on_the_way` |
@@ -139,6 +146,13 @@
 - التخصصات والمناطق المرسلة كلها مفعّلة، وواحد على الأقل من كل نوع.
 - مسار صورة غير موجودة أو ليست في مجلد المستخدم يرجع `INVALID_INPUT`.
 - `phone` كما يخزنه Supabase Auth، أي بكود الدولة ودون `+`، و`null` لحساب البريد.
+
+**قيم العناوين والطلبات:**
+
+- الحد الأقصى: اسم العنوان 40 حرفًا، والشارع 200، والعمارة 40، والدور 20، والشقة 20، والعلامة المميزة 200، ووصف الطلب 1000، وملاحظة الإلغاء 500. الشارع والعمارة إلزاميان.
+- `lat` و`lng` معًا أو `null` معًا.
+- 5 صور كحد أقصى للطلب، من مجلد المستخدم في `request-media`، ولا تُستخدم الصورة في طلبين.
+- نهاية الفترة بعد بدايتها وبعد الوقت الحالي. البداية قد تكون مرّت، مثل طلب «اليوم من 2 إلى 5» الساعة 3.
 
 **ملاحظة `confirm_arrival`:** الكود الخاطئ يجب أن يزيد عدد المحاولات. استخدام `raise exception` يلغي هذه الزيادة مع الـtransaction، لذلك ترجع الدالة `{"ok": false, "error": "CODE_INVALID"}` بدل رفع خطأ.
 
@@ -210,18 +224,21 @@
 
 - العناوين والطلبات، والقسم 5.2 من الخطة، والـmodels والـrepositories.
 - مركز إشعارات مشترك في `shared` يعرض إشعارات التطبيق الحالي ويستقبل callback للفتح.
+- `provider_time_blocks` أُنشئ هنا لأن المطابقة تحتاجه، ودون foreign key على `bookings`.
 
 **القبول:** كل حالات 5.2 لها اختبارات ناجحة. الفني غير المؤهل أو غير الموثق لا يقرأ الطلب من الجدول أو الـRPC. الفني لا يرى طلبًا أنشأه بنفسه.
 
 ### F-05 العروض والتفاوض والمحادثة
 
 - الجداول والـRPC، وشاشة محادثة مشتركة في `shared` (نص وصور)، وبطاقة اقتراح قابلة لإعادة الاستخدام.
+- إكمال ما تركته F-04: قيمة `has_my_offer` (ثابتة الآن)، وإغلاق العروض والتفاوض في `cancel_request`، وإضافة أصحاب العروض والتفاوض إلى `private.provider_request_ids()`.
 
 **القبول:** تفاوض واحد مفتوح لكل طلب. لا يقبل الطرف اقتراحه. قبول إصدار قديم يرجع `TERMS_CHANGED`. الفني المدين بـ5000 قرش لا يرسل عرضًا.
 
 ### F-06 الحجز والتنفيذ
 
 - `confirm_booking` والـtime blocks وكل انتقالات القسم 5.1 وكود الوصول (5.3).
+- إضافة foreign key من `provider_time_blocks.booking_id` إلى `bookings`، وأصحاب الحجوزات غير المنتهية إلى `private.provider_request_ids()`.
 - `confirm_booking` تقفل الطلب ثم التفاوض، وتتحقق من كل الشروط، ثم تغلق العروض الأخرى.
 
 **القبول:** كل انتقال غير مسموح يرجع `INVALID_TRANSITION`. حجزان متعارضان لنفس الفني ينجح أولهما فقط. الكود المنتهي أو المستخدم مرفوض، وبعد 5 محاولات يُلغى.
@@ -229,6 +246,7 @@
 ### F-07 الإلغاء والإغلاق والتقييم والعمولة
 
 - `cancel_booking` حسب قواعد القسم 4 في الخطة، و`run_scheduled_tasks()` (5.4)، والتقييم والرد، والعمولة عند `completed` فقط.
+- استبعاد الفني الذي ألغى حجزًا على الطلب من `private.request_matches`.
 - `customer_absent` متاح في `on_the_way` بعد 15 دقيقة من الموعد، ويحوّل الطلب إلى `cancelled`. قبلها يرجع `TOO_EARLY`.
 - `cron.schedule` في migration مستقلة تتخطاها اختبارات PGlite.
 - إكمال `rating` و`reviews_count` و`completed_count` و`is_new` في `list_providers` و`get_provider_public`، فهي قيم ثابتة منذ F-03.
@@ -237,7 +255,7 @@
 
 ### F-08 بيانات العرض
 
-- `scripts/seed.mjs` ينشئ حسابات Auth من `.env`، و`supabase/seed.sql` يضيف المناطق والتخصصات، ودالة `reset_demo_data()` تعيد بيانات العرض وتعمل يوميًا.
+- المناطق والتخصصات موجودة من migration باسم `seed_catalog`. `scripts/seed.mjs` ينشئ حسابات Auth من `.env`، ودالة `reset_demo_data()` تعيد بيانات العرض وتعمل يوميًا.
 - الحسابات: عميلان، و5 فنيين (منهم واحد `pending` وواحد جديد دون تقييمات)، ومسؤول بالبريد وكلمة مرور. الأسماء والصور وهمية، وصورة البطاقة نموذجية مكتوب عليها «نموذج».
 - `service_role` ليس له وصول إلى `profiles`، لذلك تُضبط `is_admin` لحساب المسؤول التجريبي بـSQL وليس بالـsecret key.
 - طلبات وحجوزات في كل الحالات، بأوقات نسبية من الوقت الحالي.

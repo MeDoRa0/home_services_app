@@ -5,7 +5,7 @@ import { asUser, createCustomer } from './helpers/accounts.mjs';
 import { createDatabase, runAs } from './helpers/database.mjs';
 
 /** Direct writes allowed for signed-in users, as 'table PRIVILEGE'. Everything else uses an RPC. */
-const allowedWrites = [];
+const allowedWrites = ['addresses INSERT', 'addresses UPDATE', 'addresses DELETE'];
 
 const projectSchemas = `
   n.nspname not in ('information_schema', 'extensions', 'auth', 'storage')
@@ -138,14 +138,15 @@ test('no API role has write access to is_admin', async () => {
   assert.deepEqual(rows, []);
 });
 
-test('users can execute only is_admin in the private schema, and anon cannot use the schema', async () => {
+test('users execute only the policy helpers in the private schema, and anon cannot use it', async () => {
   const executable = await names(
     db,
     `select p.proname as name from pg_proc p
      where p.pronamespace = 'private'::regnamespace
-       and has_function_privilege('authenticated', p.oid, 'EXECUTE')`,
+       and has_function_privilege('authenticated', p.oid, 'EXECUTE')
+     order by 1`,
   );
-  assert.deepEqual(executable, ['is_admin']);
+  assert.deepEqual(executable, ['is_admin', 'provider_request_ids']);
   await assert.rejects(
     runAs(db, { role: 'anon' }, (tx) => tx.query('select private.is_admin()')),
     /permission denied for schema private/,

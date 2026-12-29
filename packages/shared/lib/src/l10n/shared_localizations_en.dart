@@ -94,6 +94,100 @@ class SharedLocalizationsEn extends SharedLocalizations {
   String get signOut => 'Log out';
 
   @override
+  String get notificationsEmpty => 'No notifications';
+
+  @override
+  String get notificationsMarkAllRead => 'Mark all as read';
+
+  @override
+  String get notificationsMore => 'Show more';
+
+  @override
+  String get notificationUnread => 'Unread';
+
+  @override
+  String get notificationOfferReceived =>
+      'You have a new offer on your request.';
+
+  @override
+  String get notificationRequestNeedsNewTime =>
+      'The provider cancelled. Choose a new time before the deadline.';
+
+  @override
+  String get notificationRequestExpiredNoOffers =>
+      'Your request ended without offers. You can create a new one.';
+
+  @override
+  String get notificationRequestExpiredNoAgreement =>
+      'Your request ended without an agreement. You can create a new one.';
+
+  @override
+  String get notificationRequestExpiredNoNewTime =>
+      'The time to reschedule your request is over. You can create a new one.';
+
+  @override
+  String get notificationBookingStatusChanged =>
+      'The status of your booking has changed.';
+
+  @override
+  String get notificationCompletionRequested =>
+      'The provider has finished the work. Is the service done?';
+
+  @override
+  String get notificationBookingCancelled => 'The booking was cancelled.';
+
+  @override
+  String get notificationRequestAvailable =>
+      'There is a new request that suits you.';
+
+  @override
+  String get notificationOfferClosed =>
+      'Your offer on a request is no longer available.';
+
+  @override
+  String get notificationRequestReopened =>
+      'A request that suits you is open for offers again.';
+
+  @override
+  String get notificationBookingConfirmed =>
+      'The customer confirmed the booking.';
+
+  @override
+  String get notificationCustomerNotDone =>
+      'The customer says the service is not done yet.';
+
+  @override
+  String get notificationAccountVerified =>
+      'Your account is approved. You can receive requests now.';
+
+  @override
+  String get notificationAccountRejected =>
+      'Your account was not approved. See the reason and send it again.';
+
+  @override
+  String get notificationReviewReceived => 'You have a new review.';
+
+  @override
+  String get notificationDebtLimitReached =>
+      'You have reached the debt limit. Pay it to send new offers.';
+
+  @override
+  String get notificationProposalReceived =>
+      'You have a new proposal in a negotiation.';
+
+  @override
+  String get notificationProposalAccepted => 'Your proposal was accepted.';
+
+  @override
+  String get notificationNegotiationEnded => 'The negotiation has ended.';
+
+  @override
+  String get notificationMessageReceived => 'You have a new message.';
+
+  @override
+  String get notificationUnknown => 'You have a new update.';
+
+  @override
   String get errorPhoneInvalid =>
       'Enter a valid Egyptian mobile number, such as 01012345678.';
 

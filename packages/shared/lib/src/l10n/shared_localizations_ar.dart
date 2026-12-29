@@ -93,6 +93,93 @@ class SharedLocalizationsAr extends SharedLocalizations {
   String get signOut => 'تسجيل الخروج';
 
   @override
+  String get notificationsEmpty => 'لا توجد إشعارات';
+
+  @override
+  String get notificationsMarkAllRead => 'تحديد الكل كمقروء';
+
+  @override
+  String get notificationsMore => 'عرض المزيد';
+
+  @override
+  String get notificationUnread => 'غير مقروء';
+
+  @override
+  String get notificationOfferReceived => 'وصلك عرض جديد على طلبك.';
+
+  @override
+  String get notificationRequestNeedsNewTime =>
+      'ألغى الفني الحجز. اختر موعدًا جديدًا قبل انتهاء المهلة.';
+
+  @override
+  String get notificationRequestExpiredNoOffers =>
+      'انتهى موعد طلبك دون عروض. يمكنك إنشاء طلب جديد.';
+
+  @override
+  String get notificationRequestExpiredNoAgreement =>
+      'انتهى موعد طلبك دون اتفاق. يمكنك إنشاء طلب جديد.';
+
+  @override
+  String get notificationRequestExpiredNoNewTime =>
+      'انتهت مهلة اختيار موعد جديد لطلبك. يمكنك إنشاء طلب جديد.';
+
+  @override
+  String get notificationBookingStatusChanged => 'تغيّرت حالة حجزك.';
+
+  @override
+  String get notificationCompletionRequested =>
+      'أنهى الفني الشغل. هل انتهت الخدمة؟';
+
+  @override
+  String get notificationBookingCancelled => 'تم إلغاء الحجز.';
+
+  @override
+  String get notificationRequestAvailable => 'يوجد طلب جديد يناسبك.';
+
+  @override
+  String get notificationOfferClosed => 'عرضك على أحد الطلبات لم يعد متاحًا.';
+
+  @override
+  String get notificationRequestReopened => 'عاد طلب يناسبك مفتوحًا للعروض.';
+
+  @override
+  String get notificationBookingConfirmed => 'أكّد العميل الحجز.';
+
+  @override
+  String get notificationCustomerNotDone =>
+      'قال العميل إن الخدمة لم تنتهِ بعد.';
+
+  @override
+  String get notificationAccountVerified =>
+      'تمت الموافقة على حسابك. يمكنك الآن استقبال الطلبات.';
+
+  @override
+  String get notificationAccountRejected =>
+      'لم تتم الموافقة على حسابك. راجع السبب وأعد الإرسال.';
+
+  @override
+  String get notificationReviewReceived => 'وصلك تقييم جديد.';
+
+  @override
+  String get notificationDebtLimitReached =>
+      'وصلت مديونيتك إلى الحد الأقصى. سددها لإرسال عروض جديدة.';
+
+  @override
+  String get notificationProposalReceived => 'وصلك اقتراح جديد في التفاوض.';
+
+  @override
+  String get notificationProposalAccepted => 'تم قبول اقتراحك.';
+
+  @override
+  String get notificationNegotiationEnded => 'انتهى التفاوض.';
+
+  @override
+  String get notificationMessageReceived => 'وصلتك رسالة جديدة.';
+
+  @override
+  String get notificationUnknown => 'لديك تحديث جديد.';
+
+  @override
   String get errorPhoneInvalid => 'اكتب رقم موبايل مصري صحيح، مثل 01012345678.';
 
   @override
