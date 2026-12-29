@@ -4,4 +4,6 @@ analyzer:
   exclude:
     - "**/build/**"
     - "**/node_modules/**"
-    - apps/*/android/**
+    - android/**
+    - ios/**
+    - build/**

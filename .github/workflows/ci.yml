@@ -29,23 +29,14 @@ jobs:
           flutter-version: 3.50.4
           cache: true
       - run: flutter pub get --enforce-lockfile
-      - run: dart format --output=none --set-exit-if-changed apps packages
+      - run: dart format --output=none --set-exit-if-changed lib test packages
       - run: flutter analyze
       - run: flutter test
         working-directory: packages/shared
       - run: flutter test
-        working-directory: apps/customer
-      - run: flutter test
-        working-directory: apps/provider
 
   flutter-build:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        app: [customer, provider]
-    defaults:
-      run:
-        working-directory: apps/${{ matrix.app }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -57,19 +48,4 @@ jobs:
           channel: stable
           flutter-version: 3.50.4
           cache: true
-      - run: flutter build apk --debug --dart-define-from-file=../../env.example.json
-
-  admin:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: apps/admin/package-lock.json
-      - run: npm --prefix apps/admin ci
-      - run: npm --prefix apps/admin run lint
-      - run: npm --prefix apps/admin run typecheck
-      - run: npm --prefix apps/admin run test
-      - run: npm --prefix apps/admin run build
+      - run: flutter build apk --debug --dart-define-from-file=env.example.json

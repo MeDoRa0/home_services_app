@@ -12,7 +12,6 @@ env.json
 .dart_tool/
 .flutter-plugins-dependencies
 /build/
-/apps/*/build/
 /packages/*/build/
 coverage/
 
@@ -33,7 +32,6 @@ key.properties
 
 # Node
 node_modules/
-/apps/admin/dist/
 *.log
 
 # Supabase CLI

@@ -53,18 +53,18 @@
 لا نستخدم code generation في Flutter. الـmodels كلاسات عادية بـ`fromJson`.
 
 ```text
-apps/
-  customer/        # Flutter
-  provider/        # Flutter
-  admin/           # React + TypeScript
-packages/
-  shared/          # models, repositories, theme, widgets, auth, chat, notifications, l10n
-supabase/
-  migrations/
-  tests/           # *.test.mjs على PGlite
-  seed.sql         # بيانات العرض
-docs/
-tasks/             # ملفات مهام الـAgents
+home_services_app/
+  lib/, android/, ios/, test/   # تطبيق العميل Flutter
+  packages/
+    shared/          # models, repositories, theme, widgets, auth, chat, notifications, l10n
+  supabase/
+    migrations/
+    tests/           # *.test.mjs على PGlite
+    seed.sql         # بيانات العرض
+  docs/
+  tasks/             # ملفات مهام الـAgents
+home_services_provider_app/   # Flutter، مجلد مستقل بجانب الأول ويقرأ packages/shared منه
+home_services_admin/          # React + TypeScript، مجلد مستقل
 ```
 
 داخل كل feature: ‏`data/` و`presentation/`. الشاشات لا تستدعي Supabase مباشرة، بل عبر repository.
@@ -186,8 +186,8 @@ $$;
 |---|---|---|
 | [`tasks/00_FOUNDATION.md`](tasks/00_FOUNDATION.md) | قاعدة البيانات والكود المشترك والعقد بين الأجزاء | F-01 إلى F-09 |
 | [`tasks/01_CUSTOMER_APP.md`](tasks/01_CUSTOMER_APP.md) | تطبيق العميل | C-01 إلى C-06 |
-| [`tasks/02_PROVIDER_APP.md`](tasks/02_PROVIDER_APP.md) | تطبيق الفني | P-01 إلى P-06 |
-| [`tasks/03_ADMIN_WEBSITE.md`](tasks/03_ADMIN_WEBSITE.md) | موقع الإدارة React | W-01 إلى W-03 |
+| [`home_services_provider_app/tasks/02_PROVIDER_APP.md`](../home_services_provider_app/tasks/02_PROVIDER_APP.md) | تطبيق الفني | P-01 إلى P-06 |
+| [`home_services_admin/tasks/03_ADMIN_WEBSITE.md`](../home_services_admin/tasks/03_ADMIN_WEBSITE.md) | موقع الإدارة React | W-01 إلى W-03 |
 
 مهام الأساس بالترتيب. مهام التطبيقات في نفس الصف يمكن تنفيذها بالتوازي، لأن كل Agent يعمل في مجلد مختلف.
 
@@ -209,14 +209,12 @@ $$;
 
 ```bash
 node --test "supabase/tests/**/*.test.mjs"
-dart format --output=none --set-exit-if-changed apps packages
+dart format --output=none --set-exit-if-changed lib test packages
 flutter analyze
-flutter test            # من داخل apps/customer و apps/provider و packages/shared
-npm --prefix apps/admin run lint
-npm --prefix apps/admin run typecheck
-npm --prefix apps/admin run test
-npm --prefix apps/admin run build
+flutter test            # من جذر المشروع ومن داخل packages/shared
 ```
+
+أوامر فحص تطبيق الفني وموقع الإدارة في README الخاص بكل مجلد.
 
 الاختبارات تركز على القاعدة: المطابقة، التعارض، الحالات، الصلاحيات، العمولة. وفي Flutter اختبارات قليلة للشاشات المهمة، واختبار رحلة واحد لكل تطبيق.
 
@@ -242,11 +240,12 @@ npm --prefix apps/admin run build
 | مفتاح Google Maps من Google Cloud Console | مطلوب منك قبل C-02، والخطوات أسفل الجدول |
 | Docker، حساب SMS، حسابات المتاجر | غير مطلوبة |
 
-**مفتاح Google Maps:** مفتاح واحد لتطبيق العميل.
+**مفتاح Google Maps:** لتطبيق العميل فقط، ومفتاح منفصل لكل نظام.
 
 | المفتاح | الـAPI المفعّل | التقييد |
 |---|---|---|
 | Android | Maps SDK for Android فقط | Application ID لتطبيق العميل + بصمة SHA-1 |
+| iOS | Maps SDK for iOS فقط | Bundle ID لتطبيق العميل |
 
 يحتاج المشروع في Google Cloud إلى تفعيل Billing. ضع Budget alert وحدًا يوميًا للاستخدام (Quota).
 

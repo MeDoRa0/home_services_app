@@ -3,8 +3,8 @@
 تطبيق «بيتك تمام»: العميل يطلب خدمة منزلية، يستقبل عروض الفنيين، يتفاوض، يحجز، ويتابع حتى التقييم.
 
 - **اقرأ أولًا:** [`IMPLEMENTATION_PLAN.md`](../IMPLEMENTATION_PLAN.md) الأقسام 2 إلى 5، ثم العقد في [`00_FOUNDATION.md`](00_FOUNDATION.md) القسم 2.
-- **ملفاتك:** `apps/customer/` فقط.
-- **لا تعدّل:** `supabase/`، `packages/shared/`، `apps/provider/`، `apps/admin/`.
+- **ملفاتك:** `lib/` و`android/` و`ios/` و`test/` و`pubspec.yaml` في جذر المشروع فقط.
+- **لا تعدّل:** `supabase/`، `packages/shared/`، ومجلدي `home_services_provider_app` و`home_services_admin`.
 
 ## 1. قواعد
 
@@ -13,7 +13,7 @@
 3. الشاشات تستدعي repository، ولا تستدعي Supabase مباشرة.
 4. كل نص في ARB بالعربية والإنجليزية. كل شاشة لها تحميل وفراغ وخطأ مع إعادة المحاولة.
 5. الأزرار تتعطل أثناء التنفيذ حتى لا يتكرر الطلب.
-6. التطبيق يستهدف Android.
+6. التطبيق يستهدف Android وiOS. أي إذن أو مفتاح يُضاف في Android يُضاف مقابله في `ios/Runner/Info.plist`. بناء iOS يحتاج macOS.
 
 ## 2. خريطة الشاشات
 
@@ -84,10 +84,10 @@
 ## 4. الفحص
 
 ```bash
-dart format --output=none --set-exit-if-changed apps/customer
+dart format --output=none --set-exit-if-changed lib test
 flutter analyze
-flutter test                 # من داخل apps/customer
-flutter build apk --debug    # من داخل apps/customer
+flutter test
+flutter build apk --debug --dart-define-from-file=env.example.json
 ```
 
 **التقرير:** المهمة، الملفات المتغيرة، نتيجة كل أمر، لقطات للشاشات الجديدة، وما لم يُختبر.

@@ -4,7 +4,7 @@
 
 - **اقرأ أولًا:** [`IMPLEMENTATION_PLAN.md`](../IMPLEMENTATION_PLAN.md) كاملًا.
 - **ملفاتك:** `supabase/`، `packages/shared/`، `scripts/`، `.github/`، وملفات جذر المستودع.
-- **ليست ملفاتك:** `apps/customer`، `apps/provider`، `apps/admin`، ما عدا إنشائها فارغة في F-01 والتجهيز النهائي في F-09.
+- **ليست ملفاتك:** تطبيق العميل (`lib/` و`android/` و`ios/` و`test/` في الجذر)، ومجلدا `home_services_provider_app` و`home_services_admin`، ما عدا إنشائها فارغة في F-01 والتجهيز النهائي في F-09.
 
 ## 1. قواعد
 
@@ -168,7 +168,7 @@
 
 ### F-01 هيكل المستودع
 
-- Dart workspace فيه `apps/customer` و`apps/provider` و`packages/shared`، ومشروع Vite React TypeScript في `apps/admin`.
+- Dart workspace فيه تطبيق العميل في الجذر و`packages/shared`. تطبيق الفني في مجلد مستقل `home_services_provider_app`، ومشروع Vite React TypeScript في مجلد مستقل `home_services_admin`.
 - `supabase init`، وربط المشروع، وتجهيز PGlite مع ملف يضيف `auth.uid()` وأدوار `anon` و`authenticated`.
 - الإعدادات من `--dart-define-from-file=env.json`، مع `env.example.json` فيه أسماء المفاتيح دون قيم. الملفات الحقيقية في `.gitignore`.
 - GitHub Actions يشغّل أوامر القسم 4.

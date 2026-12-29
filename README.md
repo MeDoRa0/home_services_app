@@ -1,27 +1,26 @@
 # Bytk Tamam
 
-Home-services portfolio project: two Flutter apps, a React admin panel, and a Supabase backend.
+Home-services portfolio project: two Flutter apps, a React admin panel, and a Supabase backend. The provider app and the admin panel live in their own folders next to this one: `home_services_provider_app` and `home_services_admin`.
 
 ## Structure
 
 | Path | Contents |
 |---|---|
-| `apps/customer` | Customer app (Flutter, Android) |
-| `apps/provider` | Provider app (Flutter, Android) |
-| `apps/admin` | Admin panel (Vite, React, TypeScript) |
-| `packages/shared` | Dart code shared by both Flutter apps |
+| `lib`, `android`, `ios`, `test` | Customer app (Flutter, Android and iOS) |
+| `packages/shared` | Dart code shared by both Flutter apps. The provider app reads it by relative path, so keep the two folders side by side |
 | `supabase/migrations` | Database migrations |
 | `supabase/tests` | Database tests on PGlite, no Docker needed |
 
-The Flutter projects form one Dart pub workspace with a single `pubspec.lock` at the root. The admin panel and the database tooling each have their own npm lockfile.
+The repository root is the customer app. It forms one Dart pub workspace with `packages/shared`, with a single `pubspec.lock` at the root. The database tooling has its own npm lockfile.
 
 ## Prerequisites
 
 - Flutter 3.50.4
 - Node.js 22
 - Android SDK and JDK 17 or newer, for Android builds
+- macOS with Xcode, for iOS builds
 
-## Run the Flutter apps
+## Run the customer app
 
 Copy `env.example.json` to `env.json` in the repository root and fill in the values. `env.json` is ignored by Git.
 
@@ -29,36 +28,23 @@ Copy `env.example.json` to `env.json` in the repository root and fill in the val
 
 ```bash
 flutter pub get
-cd apps/customer        # or apps/provider
-flutter run --dart-define-from-file=../../env.json
-```
-
-## Run the admin panel
-
-Copy `apps/admin/.env.example` to `apps/admin/.env` and fill in the values.
-
-```bash
-npm --prefix apps/admin ci
-npm --prefix apps/admin run dev
+flutter run --dart-define-from-file=env.json
 ```
 
 ## Checks
 
 CI runs the same commands, with the empty values in `env.example.json`.
 
+The iOS build needs macOS, so a separate workflow, `ios.yml`, runs it without code signing. It runs when the app changes on `main`, or by hand from the Actions tab.
+
 ```bash
 npm ci
 node --test "supabase/tests/**/*.test.mjs"
 
-dart format --output=none --set-exit-if-changed apps packages
+dart format --output=none --set-exit-if-changed lib test packages
 flutter analyze
-flutter test            # in packages/shared, apps/customer and apps/provider
-flutter build apk --debug --dart-define-from-file=../../env.example.json    # in each app
-
-npm --prefix apps/admin run lint
-npm --prefix apps/admin run typecheck
-npm --prefix apps/admin run test
-npm --prefix apps/admin run build
+flutter test            # in the root and in packages/shared
+flutter build apk --debug --dart-define-from-file=env.example.json
 ```
 
 Database tests skip migrations whose name contains `_cron_`, because PGlite has no `pg_cron`.
