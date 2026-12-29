@@ -12,7 +12,11 @@ workspace:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   flutter_riverpod: ^3.5.0
+  go_router: ^18.2.1
+  intl: ^0.20.3
   material_ui: ^1.14.0
   shared:
     path: packages/shared
@@ -24,3 +28,4 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true

@@ -1,0 +1,29 @@
+{
+  "@@locale": "ar",
+  "tabHome": "الرئيسية",
+  "tabRequests": "طلباتي",
+  "tabNotifications": "الإشعارات",
+  "tabAccount": "حسابي",
+  "nameTitle": "ما اسمك؟",
+  "namePrompt": "يظهر اسمك للفني عندما تطلب خدمة.",
+  "nameLabel": "الاسم",
+  "nameRequired": "اكتب اسمك أولًا.",
+  "nameContinue": "متابعة",
+  "nameEditTitle": "تعديل الاسم",
+  "nameSave": "حفظ",
+  "homeGreeting": "أهلًا، {name}",
+  "@homeGreeting": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "homePrompt": "اطلب خدمة منزلية، وقارن عروض الفنيين واختر الأنسب لك.",
+  "requestService": "اطلب خدمة",
+  "categoriesTitle": "الخدمات",
+  "categoriesEmpty": "لا توجد خدمات متاحة الآن",
+  "newRequestTitle": "طلب جديد",
+  "newRequestSoon": "إنشاء الطلبات سيتاح قريبًا",
+  "requestsEmpty": "لا توجد طلبات بعد",
+  "notificationsEmpty": "لا توجد إشعارات",
+  "language": "اللغة"
+}
