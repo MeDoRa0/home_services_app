@@ -12,6 +12,7 @@ import '../widgets/async_view.dart';
 import 'arrival_window.dart';
 import 'arrival_window_field.dart';
 import 'photo_strip.dart';
+import 'request_providers.dart';
 
 typedef _FormData = ({
   List<ServiceCategory> categories,
@@ -176,6 +177,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
       _failure = failure;
     });
     if (failure != null) return;
+    ref.invalidate(ownRequestsProvider);
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(context.l10n.requestSent)));
     context.pop();

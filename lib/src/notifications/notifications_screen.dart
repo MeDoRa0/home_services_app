@@ -14,8 +14,13 @@ class NotificationsScreen extends StatelessWidget {
           NotificationType.requestExpiredNoAgreement ||
           NotificationType.requestExpiredNoNewTime:
         context.push(AppRoutes.newRequest);
+      case NotificationType.offerReceived ||
+          NotificationType.requestNeedsNewTime:
+        if (item.data case {'request_id': final String id}) {
+          context.push(AppRoutes.request(id));
+        }
       default:
-      // The screens of requests (C-03) and bookings (C-05) come later.
+      // The screens of negotiations (C-04) and bookings (C-05) come later.
     }
   }
 

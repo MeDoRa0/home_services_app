@@ -40,6 +40,13 @@ class HomeScreen extends ConsumerWidget {
               icon: Icons.add,
               onPressed: () => context.push(AppRoutes.newRequest),
             ),
+            const SizedBox(height: AppSpacing.md),
+            AppButton(
+              label: l10n.directoryTitle,
+              icon: Icons.engineering_outlined,
+              variant: AppButtonVariant.secondary,
+              onPressed: () => context.push(AppRoutes.directory),
+            ),
             const SizedBox(height: AppSpacing.xl),
             Text(l10n.categoriesTitle, style: textTheme.titleMedium),
             const SizedBox(height: AppSpacing.md),

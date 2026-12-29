@@ -76,6 +76,7 @@ class TestApp {
   );
   final addresses = FakeAddressRepository();
   final requests = FakeRequestRepository();
+  final directory = FakeProviderDirectoryRepository();
   final notifications = FakeNotificationRepository();
   final photos = FakePhotoPicker();
 
@@ -94,6 +95,7 @@ class TestApp {
         catalogRepositoryProvider.overrideWithValue(catalog),
         addressRepositoryProvider.overrideWithValue(addresses),
         requestRepositoryProvider.overrideWithValue(requests),
+        providerDirectoryRepositoryProvider.overrideWithValue(directory),
         notificationRepositoryProvider.overrideWithValue(notifications),
         photoPickerProvider.overrideWithValue(photos),
         clockProvider.overrideWithValue(() => now),

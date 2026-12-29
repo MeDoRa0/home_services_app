@@ -64,7 +64,143 @@ class CustomerLocalizationsAr extends CustomerLocalizations {
   String get newRequestTitle => 'طلب جديد';
 
   @override
-  String get requestsEmpty => 'لا توجد طلبات بعد';
+  String get requestsCurrent => 'الحالية';
+
+  @override
+  String get requestsPast => 'السابقة';
+
+  @override
+  String get requestsEmpty => 'لا توجد طلبات حالية';
+
+  @override
+  String get requestsPastEmpty => 'لا توجد طلبات سابقة';
+
+  @override
+  String get requestUnknownCategory => 'خدمة منزلية';
+
+  @override
+  String get requestStatusOpen => 'مفتوح';
+
+  @override
+  String get requestStatusBooked => 'محجوز';
+
+  @override
+  String get requestStatusCompleted => 'مكتمل';
+
+  @override
+  String get requestStatusCancelled => 'ملغي';
+
+  @override
+  String get requestStatusExpired => 'انتهى';
+
+  @override
+  String requestWindowValue(String date, String from, String to) {
+    return '$date، من $from إلى $to';
+  }
+
+  @override
+  String get requestDetailsTitle => 'تفاصيل الطلب';
+
+  @override
+  String get requestOpenHint =>
+      'طلبك ظاهر للفنيين المناسبين. ستصلك عروضهم هنا.';
+
+  @override
+  String get requestCreatedAt => 'تاريخ الطلب';
+
+  @override
+  String get requestCancel => 'إلغاء الطلب';
+
+  @override
+  String get requestCancelReason => 'لماذا تريد إلغاء الطلب؟';
+
+  @override
+  String get requestCancelNote => 'التوضيح (اختياري)';
+
+  @override
+  String get requestCancelConfirm => 'تأكيد الإلغاء';
+
+  @override
+  String get requestCancelled => 'تم إلغاء الطلب.';
+
+  @override
+  String get cancelReasonScheduleChanged => 'تغيّرت مواعيدي';
+
+  @override
+  String get cancelReasonProblemSolved => 'تم حل المشكلة';
+
+  @override
+  String get cancelReasonFoundFaster => 'وجدت فنيًا أسرع';
+
+  @override
+  String get cancelReasonOther => 'سبب آخر';
+
+  @override
+  String get photoOpen => 'فتح الصورة';
+
+  @override
+  String get photoClose => 'إغلاق';
+
+  @override
+  String get directoryTitle => 'تصفح الفنيين';
+
+  @override
+  String get directoryEmpty => 'لا يوجد فنيون هنا بعد';
+
+  @override
+  String get directoryEmptyHint =>
+      'اطلب الخدمة الآن، وسيصل طلبك لأي فني مناسب ينضم قبل موعدك.';
+
+  @override
+  String get directoryAll => 'الكل';
+
+  @override
+  String get providerTitle => 'ملف الفني';
+
+  @override
+  String get providerNew => 'جديد';
+
+  @override
+  String providerReviews(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تقييم',
+      many: '$count تقييمًا',
+      few: '$count تقييمات',
+      two: 'تقييمان',
+      one: 'تقييم واحد',
+      zero: 'لا توجد تقييمات بعد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String providerCompleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب مكتمل',
+      many: '$count طلبًا مكتملًا',
+      few: '$count طلبات مكتملة',
+      two: 'طلبان مكتملان',
+      one: 'طلب مكتمل واحد',
+      zero: 'لا توجد طلبات مكتملة بعد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get providerAbout => 'نبذة';
+
+  @override
+  String get providerAreas => 'مناطق العمل';
+
+  @override
+  String get providerPortfolio => 'صور الأعمال';
+
+  @override
+  String get providerPortfolioEmpty => 'لم يضف صور أعمال بعد.';
 
   @override
   String get language => 'اللغة';

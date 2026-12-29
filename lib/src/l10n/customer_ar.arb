@@ -22,7 +22,60 @@
   "categoriesTitle": "الخدمات",
   "categoriesEmpty": "لا توجد خدمات متاحة الآن",
   "newRequestTitle": "طلب جديد",
-  "requestsEmpty": "لا توجد طلبات بعد",
+  "requestsCurrent": "الحالية",
+  "requestsPast": "السابقة",
+  "requestsEmpty": "لا توجد طلبات حالية",
+  "requestsPastEmpty": "لا توجد طلبات سابقة",
+  "requestUnknownCategory": "خدمة منزلية",
+  "requestStatusOpen": "مفتوح",
+  "requestStatusBooked": "محجوز",
+  "requestStatusCompleted": "مكتمل",
+  "requestStatusCancelled": "ملغي",
+  "requestStatusExpired": "انتهى",
+  "requestWindowValue": "{date}، من {from} إلى {to}",
+  "@requestWindowValue": {
+    "placeholders": {
+      "date": { "type": "String" },
+      "from": { "type": "String" },
+      "to": { "type": "String" }
+    }
+  },
+  "requestDetailsTitle": "تفاصيل الطلب",
+  "requestOpenHint": "طلبك ظاهر للفنيين المناسبين. ستصلك عروضهم هنا.",
+  "requestCreatedAt": "تاريخ الطلب",
+  "requestCancel": "إلغاء الطلب",
+  "requestCancelReason": "لماذا تريد إلغاء الطلب؟",
+  "requestCancelNote": "التوضيح (اختياري)",
+  "requestCancelConfirm": "تأكيد الإلغاء",
+  "requestCancelled": "تم إلغاء الطلب.",
+  "cancelReasonScheduleChanged": "تغيّرت مواعيدي",
+  "cancelReasonProblemSolved": "تم حل المشكلة",
+  "cancelReasonFoundFaster": "وجدت فنيًا أسرع",
+  "cancelReasonOther": "سبب آخر",
+  "photoOpen": "فتح الصورة",
+  "photoClose": "إغلاق",
+  "directoryTitle": "تصفح الفنيين",
+  "directoryEmpty": "لا يوجد فنيون هنا بعد",
+  "directoryEmptyHint": "اطلب الخدمة الآن، وسيصل طلبك لأي فني مناسب ينضم قبل موعدك.",
+  "directoryAll": "الكل",
+  "providerTitle": "ملف الفني",
+  "providerNew": "جديد",
+  "providerReviews": "{count, plural, =0{لا توجد تقييمات بعد} =1{تقييم واحد} =2{تقييمان} few{{count} تقييمات} many{{count} تقييمًا} other{{count} تقييم}}",
+  "@providerReviews": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "providerCompleted": "{count, plural, =0{لا توجد طلبات مكتملة بعد} =1{طلب مكتمل واحد} =2{طلبان مكتملان} few{{count} طلبات مكتملة} many{{count} طلبًا مكتملًا} other{{count} طلب مكتمل}}",
+  "@providerCompleted": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "providerAbout": "نبذة",
+  "providerAreas": "مناطق العمل",
+  "providerPortfolio": "صور الأعمال",
+  "providerPortfolioEmpty": "لم يضف صور أعمال بعد.",
   "language": "اللغة",
   "listSeparator": "، ",
   "keep": "رجوع",

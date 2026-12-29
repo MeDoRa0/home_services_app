@@ -6,10 +6,13 @@ import '../account/account_screen.dart';
 import '../account/edit_name_screen.dart';
 import '../addresses/address_form_screen.dart';
 import '../addresses/addresses_screen.dart';
+import '../directory/directory_screen.dart';
+import '../directory/provider_screen.dart';
 import '../home/home_screen.dart';
 import '../maps/map_pin_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../requests/new_request_screen.dart';
+import '../requests/request_screen.dart';
 import '../requests/requests_screen.dart';
 import 'app_shell.dart';
 
@@ -21,6 +24,7 @@ abstract final class AppRoutes {
 
   // Outside the shell, so these cover the tabs.
   static const newRequest = '/new-request';
+  static const directory = '/providers';
   static const editName = '/edit-name';
   static const addresses = '/addresses';
 
@@ -34,6 +38,10 @@ abstract final class AppRoutes {
     path: newRequest,
     queryParameters: {'category': categoryId},
   ).toString();
+
+  static String request(String id) => '/request/$id';
+
+  static String provider(String id) => '/provider/$id';
 }
 
 /// Lives as long as one signed-in session, so every login starts at home.
@@ -81,6 +89,20 @@ final appRouterProvider = Provider.autoDispose<GoRouter>((ref) {
         path: AppRoutes.newRequest,
         builder: (_, state) =>
             NewRequestScreen(categoryId: state.uri.queryParameters['category']),
+      ),
+      GoRoute(
+        path: AppRoutes.request(':id'),
+        builder: (_, state) =>
+            RequestScreen(requestId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.directory,
+        builder: (_, _) => const DirectoryScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.provider(':id'),
+        builder: (_, state) =>
+            ProviderScreen(providerId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.editName,

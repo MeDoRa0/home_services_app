@@ -200,11 +200,227 @@ abstract class CustomerLocalizations {
   /// **'طلب جديد'**
   String get newRequestTitle;
 
+  /// No description provided for @requestsCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالية'**
+  String get requestsCurrent;
+
+  /// No description provided for @requestsPast.
+  ///
+  /// In ar, this message translates to:
+  /// **'السابقة'**
+  String get requestsPast;
+
   /// No description provided for @requestsEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد طلبات بعد'**
+  /// **'لا توجد طلبات حالية'**
   String get requestsEmpty;
+
+  /// No description provided for @requestsPastEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد طلبات سابقة'**
+  String get requestsPastEmpty;
+
+  /// No description provided for @requestUnknownCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'خدمة منزلية'**
+  String get requestUnknownCategory;
+
+  /// No description provided for @requestStatusOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتوح'**
+  String get requestStatusOpen;
+
+  /// No description provided for @requestStatusBooked.
+  ///
+  /// In ar, this message translates to:
+  /// **'محجوز'**
+  String get requestStatusBooked;
+
+  /// No description provided for @requestStatusCompleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتمل'**
+  String get requestStatusCompleted;
+
+  /// No description provided for @requestStatusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغي'**
+  String get requestStatusCancelled;
+
+  /// No description provided for @requestStatusExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى'**
+  String get requestStatusExpired;
+
+  /// No description provided for @requestWindowValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{date}، من {from} إلى {to}'**
+  String requestWindowValue(String date, String from, String to);
+
+  /// No description provided for @requestDetailsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الطلب'**
+  String get requestDetailsTitle;
+
+  /// No description provided for @requestOpenHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك ظاهر للفنيين المناسبين. ستصلك عروضهم هنا.'**
+  String get requestOpenHint;
+
+  /// No description provided for @requestCreatedAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الطلب'**
+  String get requestCreatedAt;
+
+  /// No description provided for @requestCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الطلب'**
+  String get requestCancel;
+
+  /// No description provided for @requestCancelReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'لماذا تريد إلغاء الطلب؟'**
+  String get requestCancelReason;
+
+  /// No description provided for @requestCancelNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوضيح (اختياري)'**
+  String get requestCancelNote;
+
+  /// No description provided for @requestCancelConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الإلغاء'**
+  String get requestCancelConfirm;
+
+  /// No description provided for @requestCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء الطلب.'**
+  String get requestCancelled;
+
+  /// No description provided for @cancelReasonScheduleChanged.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيّرت مواعيدي'**
+  String get cancelReasonScheduleChanged;
+
+  /// No description provided for @cancelReasonProblemSolved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حل المشكلة'**
+  String get cancelReasonProblemSolved;
+
+  /// No description provided for @cancelReasonFoundFaster.
+  ///
+  /// In ar, this message translates to:
+  /// **'وجدت فنيًا أسرع'**
+  String get cancelReasonFoundFaster;
+
+  /// No description provided for @cancelReasonOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب آخر'**
+  String get cancelReasonOther;
+
+  /// No description provided for @photoOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الصورة'**
+  String get photoOpen;
+
+  /// No description provided for @photoClose.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق'**
+  String get photoClose;
+
+  /// No description provided for @directoryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفح الفنيين'**
+  String get directoryTitle;
+
+  /// No description provided for @directoryEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد فنيون هنا بعد'**
+  String get directoryEmpty;
+
+  /// No description provided for @directoryEmptyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب الخدمة الآن، وسيصل طلبك لأي فني مناسب ينضم قبل موعدك.'**
+  String get directoryEmptyHint;
+
+  /// No description provided for @directoryAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get directoryAll;
+
+  /// No description provided for @providerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملف الفني'**
+  String get providerTitle;
+
+  /// No description provided for @providerNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'جديد'**
+  String get providerNew;
+
+  /// No description provided for @providerReviews.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا توجد تقييمات بعد} =1{تقييم واحد} =2{تقييمان} few{{count} تقييمات} many{{count} تقييمًا} other{{count} تقييم}}'**
+  String providerReviews(int count);
+
+  /// No description provided for @providerCompleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا توجد طلبات مكتملة بعد} =1{طلب مكتمل واحد} =2{طلبان مكتملان} few{{count} طلبات مكتملة} many{{count} طلبًا مكتملًا} other{{count} طلب مكتمل}}'**
+  String providerCompleted(int count);
+
+  /// No description provided for @providerAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'نبذة'**
+  String get providerAbout;
+
+  /// No description provided for @providerAreas.
+  ///
+  /// In ar, this message translates to:
+  /// **'مناطق العمل'**
+  String get providerAreas;
+
+  /// No description provided for @providerPortfolio.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور الأعمال'**
+  String get providerPortfolio;
+
+  /// No description provided for @providerPortfolioEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يضف صور أعمال بعد.'**
+  String get providerPortfolioEmpty;
 
   /// No description provided for @language.
   ///

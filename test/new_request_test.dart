@@ -291,8 +291,7 @@ void main() {
       final l10n = lookupCustomerLocalizations(locale);
       await app.pump(tester, locale: locale, hasMaps: true);
       await tester.pumpAndSettle();
-      await tester.tap(find.text(plumbing.nameIn(locale)));
-      await tester.pumpAndSettle();
+      await tapInForm(tester, find.text(plumbing.nameIn(locale)));
       await tapInForm(tester, find.text(l10n.photoFromCamera));
       await tapInForm(tester, find.text(l10n.requestOtherAddress));
       await tapInForm(tester, find.text(l10n.requestSend));

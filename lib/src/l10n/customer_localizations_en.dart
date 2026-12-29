@@ -65,7 +65,137 @@ class CustomerLocalizationsEn extends CustomerLocalizations {
   String get newRequestTitle => 'New request';
 
   @override
-  String get requestsEmpty => 'No requests yet';
+  String get requestsCurrent => 'Current';
+
+  @override
+  String get requestsPast => 'Past';
+
+  @override
+  String get requestsEmpty => 'No current requests';
+
+  @override
+  String get requestsPastEmpty => 'No past requests';
+
+  @override
+  String get requestUnknownCategory => 'Home service';
+
+  @override
+  String get requestStatusOpen => 'Open';
+
+  @override
+  String get requestStatusBooked => 'Booked';
+
+  @override
+  String get requestStatusCompleted => 'Completed';
+
+  @override
+  String get requestStatusCancelled => 'Cancelled';
+
+  @override
+  String get requestStatusExpired => 'Expired';
+
+  @override
+  String requestWindowValue(String date, String from, String to) {
+    return '$date, $from to $to';
+  }
+
+  @override
+  String get requestDetailsTitle => 'Request details';
+
+  @override
+  String get requestOpenHint =>
+      'Suitable providers can see your request. Their offers will arrive here.';
+
+  @override
+  String get requestCreatedAt => 'Requested on';
+
+  @override
+  String get requestCancel => 'Cancel request';
+
+  @override
+  String get requestCancelReason => 'Why do you want to cancel the request?';
+
+  @override
+  String get requestCancelNote => 'Details (optional)';
+
+  @override
+  String get requestCancelConfirm => 'Confirm cancellation';
+
+  @override
+  String get requestCancelled => 'The request was cancelled.';
+
+  @override
+  String get cancelReasonScheduleChanged => 'My schedule changed';
+
+  @override
+  String get cancelReasonProblemSolved => 'The problem is solved';
+
+  @override
+  String get cancelReasonFoundFaster => 'I found someone faster';
+
+  @override
+  String get cancelReasonOther => 'Another reason';
+
+  @override
+  String get photoOpen => 'Open photo';
+
+  @override
+  String get photoClose => 'Close';
+
+  @override
+  String get directoryTitle => 'Browse providers';
+
+  @override
+  String get directoryEmpty => 'No providers here yet';
+
+  @override
+  String get directoryEmptyHint =>
+      'Request the service now, and any suitable provider who joins before your time will see it.';
+
+  @override
+  String get directoryAll => 'All';
+
+  @override
+  String get providerTitle => 'Provider profile';
+
+  @override
+  String get providerNew => 'New';
+
+  @override
+  String providerReviews(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews',
+      one: '1 review',
+      zero: 'No reviews yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String providerCompleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count completed requests',
+      one: '1 completed request',
+      zero: 'No completed requests yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get providerAbout => 'About';
+
+  @override
+  String get providerAreas => 'Areas';
+
+  @override
+  String get providerPortfolio => 'Photos of work';
+
+  @override
+  String get providerPortfolioEmpty => 'No photos of work yet.';
 
   @override
   String get language => 'Language';
