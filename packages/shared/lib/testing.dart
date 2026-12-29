@@ -2,3 +2,9 @@
 library;
 
 export 'src/auth/fake_auth_repository.dart';
+export 'src/catalog/fake_catalog_repository.dart';
+export 'src/data/fake_requests.dart';
+export 'src/notifications/fake_notification_repository.dart';
+export 'src/profile/fake_profile_repository.dart';
+export 'src/provider_account/fake_provider_account_repository.dart';
+export 'src/provider_directory/fake_provider_directory_repository.dart';

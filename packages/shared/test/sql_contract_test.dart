@@ -1,0 +1,150 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared/shared.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'helpers/mock_supabase.dart';
+
+/// All migrations in order. Tests run in `packages/shared`.
+String _readMigrations() {
+  final files =
+      Directory('../../supabase/migrations')
+          .listSync()
+          .whereType<File>()
+          .where((file) => file.path.endsWith('.sql'))
+          .toList()
+        ..sort((a, b) => a.path.compareTo(b.path));
+  return files.map((file) => file.readAsStringSync()).join('\n');
+}
+
+void main() {
+  final sql = _readMigrations();
+
+  /// Argument names of each public function. A later definition wins.
+  final sqlArguments = {
+    for (final match in RegExp(
+      r'create (?:or replace )?function public\.(\w+)\(([^)]*)\)',
+    ).allMatches(sql))
+      match[1]!: {
+        for (final name in RegExp(r'\bp_\w+').allMatches(match[2]!)) name[0]!,
+      },
+  };
+
+  final calls =
+      <
+        String,
+        (Future<Object?> Function(SupabaseClient), Map<String, Object?>)
+      >{
+        'complete_profile': (
+          (client) => SupabaseProfileRepository(client).completeProfile('منى'),
+          {'p_full_name': 'منى'},
+        ),
+        'submit_provider_profile': (
+          (client) => SupabaseProviderAccountRepository(client).submit(
+            fullName: 'كريم',
+            bio: 'سباك',
+            categoryIds: ['c1'],
+            areaIds: ['a1'],
+            idFront: jpeg,
+            idBack: jpeg,
+          ),
+          {
+            'p_full_name': 'كريم',
+            'p_bio': 'سباك',
+            'p_category_ids': ['c1'],
+            'p_area_ids': ['a1'],
+            'p_id_front_path': startsWith('$userId/'),
+            'p_id_back_path': startsWith('$userId/'),
+          },
+        ),
+        'update_provider_profile': (
+          (client) =>
+              SupabaseProviderAccountRepository(client)
+                  .update(bio: 'سباك', categoryIds: ['c1'], areaIds: ['a1']),
+          {
+            'p_bio': 'سباك',
+            'p_category_ids': ['c1'],
+            'p_area_ids': ['a1'],
+          },
+        ),
+        'add_portfolio_image': (
+          (client) =>
+              SupabaseProviderAccountRepository(client).addPortfolioImage(jpeg),
+          {'p_path': startsWith('$userId/')},
+        ),
+        'delete_portfolio_image': (
+          (client) => SupabaseProviderAccountRepository(client)
+              .deletePortfolioImage(
+                const PortfolioImage(id: 'i1', path: '$userId/one.jpg'),
+              ),
+          {'p_id': 'i1'},
+        ),
+        // The functions have no default values, so null is sent too.
+        'list_providers': (
+          (client) =>
+              SupabaseProviderDirectoryRepository(client)
+                  .listProviders(categoryId: 'c1'),
+          {'p_category_id': 'c1', 'p_area_id': null},
+        ),
+        'get_provider_public': (
+          (client) =>
+              SupabaseProviderDirectoryRepository(client).getProvider('p1'),
+          {'p_provider_id': 'p1'},
+        ),
+        'mark_notifications_read': (
+          (client) =>
+              SupabaseNotificationRepository(client)
+                  .markAllRead(NotificationAudience.customer),
+          {'p_audience': 'customer', 'p_ids': null},
+        ),
+      };
+
+  calls.forEach((function, call) {
+    final (run, arguments) = call;
+    test('$function gets the arguments of its SQL definition', () async {
+      final supabase = await signedIn(
+        (request) => request.url.path.contains('/rpc/')
+            ? raised('FORBIDDEN') // Only the request matters here.
+            : json({'Key': 'key', 'Id': 'id'}),
+      );
+
+      await expectLater(run(supabase.client), throwsA(isA<DataFailure>()));
+
+      final request = supabase.requests.singleWhere(
+        (request) => request.url.path.contains('/rpc/'),
+      );
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(request.url.path, '/rest/v1/rpc/$function');
+      expect(body, arguments);
+      expect(body.keys.toSet(), sqlArguments[function]);
+    });
+  });
+
+  test('markRead sends the chosen ids', () async {
+    final supabase = await signedIn((_) => noContent);
+
+    await SupabaseNotificationRepository(supabase.client)
+        .markRead(NotificationAudience.provider, ['n1']);
+
+    expect(jsonDecode(supabase.requests.single.body), {
+      'p_audience': 'provider',
+      'p_ids': ['n1'],
+    });
+  });
+
+  test('every notification type of the database is known', () {
+    final table = RegExp(
+      r'create table public\.notifications \((.*?)\n\);',
+      dotAll: true,
+    ).firstMatch(sql)![1]!;
+    // Types have an underscore, unlike the audiences.
+    final types = {
+      for (final match in RegExp("'([a-z]+(?:_[a-z]+)+)'").allMatches(table))
+        match[1],
+    };
+
+    expect(types, {for (final type in NotificationType.values) ?type.code});
+  });
+}

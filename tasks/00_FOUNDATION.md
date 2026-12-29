@@ -48,8 +48,11 @@
 
 الأعمدة المهمة فقط. كل القراءات تخضع لـRLS.
 
+«الجميع» تعني كل مستخدم سجّل الدخول، وليس `anon`. الإدارة تقرأ كل الصفوف في بعض الجداول، لذلك يحدد التطبيق دائمًا `id` صاحب الحساب عند قراءة بياناته.
+
 | الجدول | الأعمدة | من يقرأ |
 |---|---|---|
+| `settings` | `key, value` | الجميع |
 | `categories`, `areas` | `id, name_ar, name_en, is_active`، و`icon` في `categories` | الجميع |
 | `profiles` | `id, full_name, phone, is_admin` | صاحبها |
 | `provider_profiles` | `id, bio, status, rejection_reason` | صاحبها والإدارة |
@@ -75,7 +78,7 @@
 
 | الدالة | الوصف |
 |---|---|
-| `complete_profile(p_full_name)` | حفظ الاسم أول مرة |
+| `complete_profile(p_full_name)` | حفظ الاسم أول مرة أو تعديله. ترجع `id, full_name, phone, is_admin` |
 | `get_request(p_request_id)` | الطلب مع العنوان ومسارات الصور واسم العميل |
 | `propose(p_negotiation_id, p_price_piasters, p_arrival_at, p_deposit_piasters)` | اقتراح جديد، ترجع رقم الإصدار. إذا كانت الحالة `agreed` تعود `active` |
 | `accept_proposal(p_negotiation_id, p_version)` | قبول آخر اقتراح للطرف الآخر، فتصبح `agreed` |
@@ -92,8 +95,8 @@
 | `create_request(p_category_id, p_description, p_address, p_window_start, p_window_end, p_media_paths)` | `p_address` نسخة `jsonb` بنفس أعمدة العنوان. ترجع `request_id` |
 | `cancel_request(p_request_id, p_reason, p_note)` | للطلب `open` فقط |
 | `reschedule_request(p_request_id, p_window_start, p_window_end)` | بعد إلغاء الفني وقبل `renewal_deadline` |
-| `list_providers(p_category_id, p_area_id)` | تصفح، والترتيب يتغير يوميًا وليس بالتقييم |
-| `get_provider_public(p_provider_id)` | الاسم والنبذة والتخصصات والمناطق ومتوسط التقييم وعدده والطلبات المكتملة و`is_new` |
+| `list_providers(p_category_id, p_area_id)` | تصفح، والترتيب يتغير يوميًا بتوقيت القاهرة وليس بالتقييم. `null` تعني الكل. ترجع صفوفًا: `provider_id, full_name, bio, categories, rating, reviews_count, completed_count, is_new` |
+| `get_provider_public(p_provider_id)` | نفس حقول `list_providers` مع `areas` و`portfolio` (قائمة `id, path`). للفني الموثق، ولصاحب الملف في أي حالة للمعاينة |
 | `list_offers(p_request_id)` | العروض مع اسم الفني وتقييمه و`is_new` |
 | `start_negotiation(p_offer_id)` | ترجع `negotiation_id`. شروط العرض تصبح الاقتراح رقم 1 باسم الفني |
 | `confirm_booking(p_negotiation_id, p_version, p_payment_method)` | ترجع `booking_id`. تكرار النداء يرجع نفس الحجز |
@@ -105,9 +108,10 @@
 
 | الدالة | الوصف |
 |---|---|
-| `submit_provider_profile(p_full_name, p_bio, p_category_ids, p_area_ids, p_id_front_path, p_id_back_path)` | تسجيل أو إعادة إرسال بعد الرفض، فتصبح `pending` |
-| `update_provider_profile(p_bio, p_category_ids, p_area_ids)` | دون مراجعة جديدة |
-| `add_portfolio_image(p_path)`, `delete_portfolio_image(p_id)` | الحد من `settings` |
+| `submit_provider_profile(p_full_name, p_bio, p_category_ids, p_area_ids, p_id_front_path, p_id_back_path)` | تسجيل أو إعادة إرسال بعد الرفض، فتصبح `pending`. تحفظ الاسم في `profiles` أيضًا |
+| `update_provider_profile(p_bio, p_category_ids, p_area_ids)` | للفني `verified` فقط، دون مراجعة جديدة |
+| `add_portfolio_image(p_path)` | ترجع `id` الصورة. الملف يُرفع أولًا، والحد من `settings` |
+| `delete_portfolio_image(p_id)` | تحذف السطر فقط، ثم يحذف التطبيق الملف من Storage |
 | `list_available_requests()` | الطلبات المناسبة مع اسم العميل و`has_my_offer` |
 | `submit_offer(p_request_id, p_price_piasters, p_arrival_at, p_deposit_piasters, p_cancellation_fee_piasters)` | الموعد داخل فترة العميل وغير متعارض |
 | `withdraw_offer(p_offer_id)` | للعرض `active` دون تفاوض مفتوح |
@@ -124,9 +128,17 @@
 
 | الدالة | الوصف |
 |---|---|
-| `admin_list_providers(p_status)` | القائمة مع الاسم والهاتف وتاريخ الإرسال |
-| `admin_get_provider(p_provider_id)` | كل البيانات ومسارات صورتي البطاقة |
-| `admin_review_provider(p_provider_id, p_approve, p_reason)` | السبب إلزامي عند الرفض |
+| `admin_list_providers(p_status)` | `null` تعني كل الحالات، والأقدم إرسالًا أولًا. ترجع صفوفًا: `provider_id, full_name, phone, status, submitted_at` |
+| `admin_get_provider(p_provider_id)` | ترجع `provider_id, full_name, phone, bio, status, rejection_reason, submitted_at, categories, areas, id_front_path, id_back_path` |
+| `admin_review_provider(p_provider_id, p_approve, p_reason)` | للحالة `pending` فقط، والسبب إلزامي عند الرفض. لا يراجع المسؤول حسابه كفني (`FORBIDDEN`) |
+
+**قيم الحسابات والفنيين:**
+
+- `categories` و`areas` في النتائج قوائم من `id, name_ar, name_en`. الدالة التي لم يُذكر لها ناتج لا ترجع شيئًا.
+- الحد الأقصى للنص بعد حذف المسافات من الطرفين: الاسم 80 حرفًا، والنبذة 1000، وسبب الرفض 500. النص الفارغ مرفوض بـ`INVALID_INPUT`.
+- التخصصات والمناطق المرسلة كلها مفعّلة، وواحد على الأقل من كل نوع.
+- مسار صورة غير موجودة أو ليست في مجلد المستخدم يرجع `INVALID_INPUT`.
+- `phone` كما يخزنه Supabase Auth، أي بكود الدولة ودون `+`، و`null` لحساب البريد.
 
 **ملاحظة `confirm_arrival`:** الكود الخاطئ يجب أن يزيد عدد المحاولات. استخدام `raise exception` يلغي هذه الزيادة مع الـtransaction، لذلك ترجع الدالة `{"ok": false, "error": "CODE_INVALID"}` بدل رفع خطأ.
 
@@ -159,6 +171,8 @@
 | `identity` | خاص | الإدارة فقط |
 
 المسار دائمًا `{user_id}/{uuid}.jpg`، ولا يرفع المستخدم إلا داخل مجلده. صور فقط، بحد أقصى 5MB.
+
+النوع `image/jpeg` فقط، والـ`uuid` بحروف صغيرة. الملف لا يُستبدل بعد رفعه، ويحذف المستخدم ملفاته من `portfolio` فقط. ملفات `portfolio` تُفتح برابطها العام دون دخول.
 
 ### 2.8 Realtime
 
@@ -217,6 +231,7 @@
 - `cancel_booking` حسب قواعد القسم 4 في الخطة، و`run_scheduled_tasks()` (5.4)، والتقييم والرد، والعمولة عند `completed` فقط.
 - `customer_absent` متاح في `on_the_way` بعد 15 دقيقة من الموعد، ويحوّل الطلب إلى `cancelled`. قبلها يرجع `TOO_EARLY`.
 - `cron.schedule` في migration مستقلة تتخطاها اختبارات PGlite.
+- إكمال `rating` و`reviews_count` و`completed_count` و`is_new` في `list_providers` و`get_provider_public`، فهي قيم ثابتة منذ F-03.
 
 **القبول:** سعر 50000 قرش ينتج عمولة 1000. عند مديونية 4999 يُسمح وعند 5000 يُمنع. رد `false` لا يغير موعد الإغلاق. الإلغاء أثناء الشغل متاح للعميل فقط ودون عمولة. إلغاء الفني يعيد الطلب `open` مع `renewal_deadline`، ولا يظهر له نفس الطلب مرة أخرى.
 
@@ -224,6 +239,7 @@
 
 - `scripts/seed.mjs` ينشئ حسابات Auth من `.env`، و`supabase/seed.sql` يضيف المناطق والتخصصات، ودالة `reset_demo_data()` تعيد بيانات العرض وتعمل يوميًا.
 - الحسابات: عميلان، و5 فنيين (منهم واحد `pending` وواحد جديد دون تقييمات)، ومسؤول بالبريد وكلمة مرور. الأسماء والصور وهمية، وصورة البطاقة نموذجية مكتوب عليها «نموذج».
+- `service_role` ليس له وصول إلى `profiles`، لذلك تُضبط `is_admin` لحساب المسؤول التجريبي بـSQL وليس بالـsecret key.
 - طلبات وحجوزات في كل الحالات، بأوقات نسبية من الوقت الحالي.
 
 **القبول:** تشغيل السكربت مرتين لا يكرر البيانات. بعد الضبط يجد الحساب التجريبي شيئًا مفيدًا في كل شاشة رئيسية.

@@ -1,4 +1,13 @@
+import '../data/data_failure.dart';
 import '../l10n/shared_localizations.dart';
+
+/// The user-facing message for an error thrown by a data repository.
+String failureMessage(SharedLocalizations l10n, Object error) =>
+    switch (error) {
+      DataFailure(isNoConnection: true) => l10n.errorNoConnection,
+      DataFailure(:final code) => errorMessage(l10n, code),
+      _ => l10n.errorGeneric,
+    };
 
 /// The user-facing message for an error [code] raised by the database.
 String errorMessage(SharedLocalizations l10n, String? code) => switch (code) {
