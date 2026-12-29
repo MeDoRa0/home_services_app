@@ -13,6 +13,7 @@ class AppTextField extends StatelessWidget {
     this.autofillHints,
     this.autofocus = false,
     this.enabled = true,
+    this.maxLines = 1,
     this.onChanged,
     this.onSubmitted,
     this.textDirection,
@@ -27,6 +28,9 @@ class AppTextField extends StatelessWidget {
   final Iterable<String>? autofillHints;
   final bool autofocus;
   final bool enabled;
+
+  /// More than one makes a taller field where Enter starts a new line.
+  final int maxLines;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
 
@@ -43,11 +47,14 @@ class AppTextField extends StatelessWidget {
       autofillHints: autofillHints,
       autofocus: autofocus,
       enabled: enabled,
+      minLines: maxLines,
+      maxLines: maxLines,
       onChanged: onChanged,
       onSubmitted: onSubmitted,
       textDirection: textDirection,
       decoration: InputDecoration(
         labelText: label,
+        alignLabelWithHint: maxLines > 1,
         hintText: hint,
         hintTextDirection: textDirection,
         errorText: errorText,

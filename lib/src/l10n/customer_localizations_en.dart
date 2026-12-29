@@ -65,14 +65,183 @@ class CustomerLocalizationsEn extends CustomerLocalizations {
   String get newRequestTitle => 'New request';
 
   @override
-  String get newRequestSoon => 'Creating requests is coming soon';
-
-  @override
   String get requestsEmpty => 'No requests yet';
 
   @override
-  String get notificationsEmpty => 'No notifications';
+  String get language => 'Language';
 
   @override
-  String get language => 'Language';
+  String get listSeparator => ', ';
+
+  @override
+  String get keep => 'Go back';
+
+  @override
+  String get addressesTitle => 'My addresses';
+
+  @override
+  String get addressesEmpty => 'No saved addresses';
+
+  @override
+  String get addressesEmptyHint =>
+      'Save your address to request a service faster.';
+
+  @override
+  String get addressAdd => 'Add an address';
+
+  @override
+  String get addressEdit => 'Edit address';
+
+  @override
+  String get addressSave => 'Save address';
+
+  @override
+  String get addressDelete => 'Delete';
+
+  @override
+  String addressDeleteQuestion(String label) {
+    return 'Delete the address \"$label\"?';
+  }
+
+  @override
+  String get addressDefault => 'Default address';
+
+  @override
+  String get addressMakeDefault => 'Make default';
+
+  @override
+  String get addressLabel => 'Address name';
+
+  @override
+  String get addressLabelHint => 'Such as: Home';
+
+  @override
+  String get addressLabelRequired => 'Enter a name for the address.';
+
+  @override
+  String get addressArea => 'Area';
+
+  @override
+  String get addressAreaRequired => 'Choose the area.';
+
+  @override
+  String get addressStreet => 'Street';
+
+  @override
+  String get addressStreetRequired => 'Enter the street.';
+
+  @override
+  String get addressBuilding => 'Building number or name';
+
+  @override
+  String get addressBuildingRequired => 'Enter the building number or name.';
+
+  @override
+  String get addressFloor => 'Floor';
+
+  @override
+  String get addressApartment => 'Apartment';
+
+  @override
+  String get addressLandmark => 'Landmark (optional)';
+
+  @override
+  String addressBuildingNumber(String value) {
+    return 'Building $value';
+  }
+
+  @override
+  String addressFloorNumber(String value) {
+    return 'Floor $value';
+  }
+
+  @override
+  String addressApartmentNumber(String value) {
+    return 'Apartment $value';
+  }
+
+  @override
+  String get pinTitle => 'Place on the map';
+
+  @override
+  String get pinHint => 'Tap your place, or drag the marker to adjust it.';
+
+  @override
+  String get pinConfirm => 'Confirm place';
+
+  @override
+  String get pinAdd => 'Set the place on the map (optional)';
+
+  @override
+  String get pinChange => 'Place set. Change it?';
+
+  @override
+  String get pinRemove => 'Remove the place';
+
+  @override
+  String get photosTitle => 'Photos of the problem';
+
+  @override
+  String photosHint(int count) {
+    return 'Optional, up to $count photos.';
+  }
+
+  @override
+  String get photoFromCamera => 'Camera';
+
+  @override
+  String get photoFromGallery => 'Gallery';
+
+  @override
+  String get photoRemove => 'Remove photo';
+
+  @override
+  String get photoFailed =>
+      'Could not open the photo. Allow the app to use the camera and photos, or choose another one.';
+
+  @override
+  String get windowFrom => 'From';
+
+  @override
+  String get windowTo => 'To';
+
+  @override
+  String get requestCategory => 'Service';
+
+  @override
+  String get requestCategoryRequired => 'Choose the service.';
+
+  @override
+  String get requestDescription => 'Describe the problem';
+
+  @override
+  String get requestDescriptionHint => 'Such as: the kitchen tap is leaking.';
+
+  @override
+  String get requestDescriptionRequired => 'Describe the problem.';
+
+  @override
+  String get requestAddress => 'Address';
+
+  @override
+  String get requestOtherAddress => 'Another address';
+
+  @override
+  String get requestAddressNote => 'Changes here apply to this request only.';
+
+  @override
+  String get requestWindow => 'When the provider arrives';
+
+  @override
+  String get requestWindowOver =>
+      'The arrival time has passed. Choose another one.';
+
+  @override
+  String get requestIncomplete => 'Complete the required details first.';
+
+  @override
+  String get requestSend => 'Send request';
+
+  @override
+  String get requestSent => 'Your request was sent.';
 }

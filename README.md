@@ -26,6 +26,8 @@ Copy `env.example.json` to `env.json` in the repository root and fill in the val
 
 `DEMO_CUSTOMER_PHONE`, `DEMO_PROVIDER_PHONE` and `DEMO_OTP` are optional. They are public demo accounts, not secrets: phones in international format (`+20...`) and their code, added as test numbers in Supabase Auth. Without them the "Try the demo" button is hidden.
 
+`GOOGLE_MAPS_ANDROID_KEY` and `GOOGLE_MAPS_IOS_KEY` are optional too. The Android and iOS builds read them from the same file. Without the key of a platform, the button that puts a pin on the map is hidden there. A key ends up inside the app, so restrict it to the app and to the Maps SDK of its platform.
+
 ```bash
 flutter pub get
 flutter run --dart-define-from-file=env.json

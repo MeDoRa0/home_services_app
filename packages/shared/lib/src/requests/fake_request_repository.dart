@@ -79,7 +79,8 @@ class FakeRequestRepository with FakeRequests implements RequestRepository {
           createdAt: DateTime.now().toUtc(),
         ),
         customerName: 'منى',
-        address: address,
+        // Trimmed and without blank texts, like the server keeps it.
+        address: Address.fromJson(address.toJson()),
         mediaPaths: [
           for (final (index, _) in images.indexed) 'user-1/$id-$index.jpg',
         ],

@@ -1,9 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared/shared.dart';
 
 import '../account/account_screen.dart';
 import '../account/edit_name_screen.dart';
+import '../addresses/address_form_screen.dart';
+import '../addresses/addresses_screen.dart';
 import '../home/home_screen.dart';
+import '../maps/map_pin_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../requests/new_request_screen.dart';
 import '../requests/requests_screen.dart';
@@ -18,6 +22,18 @@ abstract final class AppRoutes {
   // Outside the shell, so these cover the tabs.
   static const newRequest = '/new-request';
   static const editName = '/edit-name';
+  static const addresses = '/addresses';
+
+  /// Changes the `SavedAddress` in `extra`, or adds one without it.
+  static const addressForm = '/address-form';
+
+  /// Starts at the `MapPin` in `extra`, and returns the chosen one.
+  static const mapPin = '/map-pin';
+
+  static String newRequestIn(String categoryId) => Uri(
+    path: newRequest,
+    queryParameters: {'category': categoryId},
+  ).toString();
 }
 
 /// Lives as long as one signed-in session, so every login starts at home.
@@ -63,11 +79,25 @@ final appRouterProvider = Provider.autoDispose<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.newRequest,
-        builder: (_, _) => const NewRequestScreen(),
+        builder: (_, state) =>
+            NewRequestScreen(categoryId: state.uri.queryParameters['category']),
       ),
       GoRoute(
         path: AppRoutes.editName,
         builder: (_, _) => const EditNameScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.addresses,
+        builder: (_, _) => const AddressesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.addressForm,
+        builder: (_, state) =>
+            AddressFormScreen(saved: state.extra as SavedAddress?),
+      ),
+      GoRoute(
+        path: AppRoutes.mapPin,
+        builder: (_, state) => MapPinScreen(initialPin: state.extra as MapPin?),
       ),
     ],
   );

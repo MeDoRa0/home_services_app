@@ -30,7 +30,7 @@ class FakeAddressRepository with FakeRequests implements AddressRepository {
     final added = SavedAddress(
       id: 'added-${++_added}',
       label: label,
-      address: address,
+      address: _stored(address),
       isDefault: !addresses.any((item) => item.isDefault),
     );
     addresses.add(added);
@@ -48,7 +48,7 @@ class FakeAddressRepository with FakeRequests implements AddressRepository {
     return addresses[index] = SavedAddress(
       id: id,
       label: label,
-      address: address,
+      address: _stored(address),
       isDefault: addresses[index].isDefault,
     );
   }
@@ -72,6 +72,9 @@ class FakeAddressRepository with FakeRequests implements AddressRepository {
       );
     }
   }
+
+  /// Trimmed and without blank texts, like the server keeps it.
+  static Address _stored(Address address) => Address.fromJson(address.toJson());
 
   int _indexOf(String id) {
     final index = addresses.indexWhere((item) => item.id == id);

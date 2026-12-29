@@ -14,6 +14,10 @@ final _cairo = () {
 
 DateTime toCairoTime(DateTime utc) => TZDateTime.from(utc, _cairo);
 
+/// The UTC time of a clock time in Cairo. Hour 24 is midnight after [day].
+DateTime fromCairoTime(int year, int month, int day, int hour) =>
+    TZDateTime(_cairo, year, month, day, hour).toUtc();
+
 String formatCairoDate(DateTime utc, Locale locale) =>
     _format(utc, locale, DateFormat.YEAR_ABBR_MONTH_DAY);
 

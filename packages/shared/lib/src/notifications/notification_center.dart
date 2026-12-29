@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/data_failure.dart';
 import '../l10n/shared_localizations.dart';
 import '../theme/app_theme.dart';
 import '../utils/cairo_time.dart';
@@ -11,6 +10,7 @@ import '../widgets/app_card.dart';
 import '../widgets/empty_view.dart';
 import '../widgets/error_view.dart';
 import '../widgets/loading_view.dart';
+import '../widgets/show_failure.dart';
 import 'app_notification.dart';
 import 'notification_feed.dart';
 import 'notification_text.dart';
@@ -35,7 +35,7 @@ class NotificationCenter extends ConsumerWidget {
     if (feed.value case final value?) {
       return RefreshIndicator(
         onRefresh: () =>
-            _showFailure(context, ref.read(provider.notifier).refresh),
+            runOrShowFailure(context, ref.read(provider.notifier).refresh),
         child: _FeedList(audience: audience, feed: value, onOpen: onOpen),
       );
     }
@@ -46,23 +46,6 @@ class NotificationCenter extends ConsumerWidget {
       );
     }
     return const LoadingView();
-  }
-}
-
-/// Runs [action], and tells the user if it fails.
-Future<void> _showFailure(
-  BuildContext context,
-  Future<void> Function() action,
-) async {
-  try {
-    await action();
-  } on DataFailure catch (failure) {
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(failureMessage(SharedLocalizations.of(context), failure)),
-      ),
-    );
   }
 }
 
@@ -104,7 +87,8 @@ class _FeedList extends ConsumerWidget {
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: TextButton(
-              onPressed: () => _showFailure(context, controller.markAllRead),
+              onPressed: () =>
+                  runOrShowFailure(context, controller.markAllRead),
               child: Text(l10n.notificationsMarkAllRead),
             ),
           ),
@@ -191,7 +175,7 @@ class _MoreButtonState extends State<_MoreButton> {
 
   Future<void> _load() async {
     setState(() => _isLoading = true);
-    await _showFailure(context, widget.onPressed);
+    await runOrShowFailure(context, widget.onPressed);
     if (mounted) setState(() => _isLoading = false);
   }
 

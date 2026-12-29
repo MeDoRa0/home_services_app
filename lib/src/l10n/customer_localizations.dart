@@ -200,29 +200,341 @@ abstract class CustomerLocalizations {
   /// **'طلب جديد'**
   String get newRequestTitle;
 
-  /// No description provided for @newRequestSoon.
-  ///
-  /// In ar, this message translates to:
-  /// **'إنشاء الطلبات سيتاح قريبًا'**
-  String get newRequestSoon;
-
   /// No description provided for @requestsEmpty.
   ///
   /// In ar, this message translates to:
   /// **'لا توجد طلبات بعد'**
   String get requestsEmpty;
 
-  /// No description provided for @notificationsEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا توجد إشعارات'**
-  String get notificationsEmpty;
-
   /// No description provided for @language.
   ///
   /// In ar, this message translates to:
   /// **'اللغة'**
   String get language;
+
+  /// No description provided for @listSeparator.
+  ///
+  /// In ar, this message translates to:
+  /// **'، '**
+  String get listSeparator;
+
+  /// No description provided for @keep.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get keep;
+
+  /// No description provided for @addressesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عناويني'**
+  String get addressesTitle;
+
+  /// No description provided for @addressesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد عناوين محفوظة'**
+  String get addressesEmpty;
+
+  /// No description provided for @addressesEmptyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ عنوانك لتطلب الخدمة أسرع.'**
+  String get addressesEmptyHint;
+
+  /// No description provided for @addressAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة عنوان'**
+  String get addressAdd;
+
+  /// No description provided for @addressEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل العنوان'**
+  String get addressEdit;
+
+  /// No description provided for @addressSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ العنوان'**
+  String get addressSave;
+
+  /// No description provided for @addressDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get addressDelete;
+
+  /// No description provided for @addressDeleteQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف عنوان «{label}»؟'**
+  String addressDeleteQuestion(String label);
+
+  /// No description provided for @addressDefault.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان الافتراضي'**
+  String get addressDefault;
+
+  /// No description provided for @addressMakeDefault.
+  ///
+  /// In ar, this message translates to:
+  /// **'جعله الافتراضي'**
+  String get addressMakeDefault;
+
+  /// No description provided for @addressLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم العنوان'**
+  String get addressLabel;
+
+  /// No description provided for @addressLabelHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثل: المنزل'**
+  String get addressLabelHint;
+
+  /// No description provided for @addressLabelRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسمًا للعنوان.'**
+  String get addressLabelRequired;
+
+  /// No description provided for @addressArea.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنطقة'**
+  String get addressArea;
+
+  /// No description provided for @addressAreaRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر المنطقة.'**
+  String get addressAreaRequired;
+
+  /// No description provided for @addressStreet.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشارع'**
+  String get addressStreet;
+
+  /// No description provided for @addressStreetRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم الشارع.'**
+  String get addressStreetRequired;
+
+  /// No description provided for @addressBuilding.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم أو اسم العمارة'**
+  String get addressBuilding;
+
+  /// No description provided for @addressBuildingRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رقم العمارة أو اسمها.'**
+  String get addressBuildingRequired;
+
+  /// No description provided for @addressFloor.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدور'**
+  String get addressFloor;
+
+  /// No description provided for @addressApartment.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشقة'**
+  String get addressApartment;
+
+  /// No description provided for @addressLandmark.
+  ///
+  /// In ar, this message translates to:
+  /// **'علامة مميزة (اختياري)'**
+  String get addressLandmark;
+
+  /// No description provided for @addressBuildingNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'عمارة {value}'**
+  String addressBuildingNumber(String value);
+
+  /// No description provided for @addressFloorNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدور {value}'**
+  String addressFloorNumber(String value);
+
+  /// No description provided for @addressApartmentNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'شقة {value}'**
+  String addressApartmentNumber(String value);
+
+  /// No description provided for @pinTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكان على الخريطة'**
+  String get pinTitle;
+
+  /// No description provided for @pinHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على مكانك، أو اسحب العلامة لتعديله.'**
+  String get pinHint;
+
+  /// No description provided for @pinConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد المكان'**
+  String get pinConfirm;
+
+  /// No description provided for @pinAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد المكان على الخريطة (اختياري)'**
+  String get pinAdd;
+
+  /// No description provided for @pinChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديد المكان. تغييره؟'**
+  String get pinChange;
+
+  /// No description provided for @pinRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة المكان'**
+  String get pinRemove;
+
+  /// No description provided for @photosTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور المشكلة'**
+  String get photosTitle;
+
+  /// No description provided for @photosHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياري، حتى {count} صور.'**
+  String photosHint(int count);
+
+  /// No description provided for @photoFromCamera.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكاميرا'**
+  String get photoFromCamera;
+
+  /// No description provided for @photoFromGallery.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعرض'**
+  String get photoFromGallery;
+
+  /// No description provided for @photoRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة الصورة'**
+  String get photoRemove;
+
+  /// No description provided for @photoFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح الصورة. تأكد من السماح للتطبيق بالكاميرا والصور، أو اختر صورة أخرى.'**
+  String get photoFailed;
+
+  /// No description provided for @windowFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'من'**
+  String get windowFrom;
+
+  /// No description provided for @windowTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى'**
+  String get windowTo;
+
+  /// No description provided for @requestCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الخدمة'**
+  String get requestCategory;
+
+  /// No description provided for @requestCategoryRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر نوع الخدمة.'**
+  String get requestCategoryRequired;
+
+  /// No description provided for @requestDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصف المشكلة'**
+  String get requestDescription;
+
+  /// No description provided for @requestDescriptionHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثل: حنفية المطبخ تسرّب الماء.'**
+  String get requestDescriptionHint;
+
+  /// No description provided for @requestDescriptionRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب وصفًا للمشكلة.'**
+  String get requestDescriptionRequired;
+
+  /// No description provided for @requestAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get requestAddress;
+
+  /// No description provided for @requestOtherAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان آخر'**
+  String get requestOtherAddress;
+
+  /// No description provided for @requestAddressNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي تعديل هنا يخص هذا الطلب فقط.'**
+  String get requestAddressNote;
+
+  /// No description provided for @requestWindow.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد وصول الفني'**
+  String get requestWindow;
+
+  /// No description provided for @requestWindowOver.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد الوصول فات. اختر موعدًا آخر.'**
+  String get requestWindowOver;
+
+  /// No description provided for @requestIncomplete.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل البيانات المطلوبة أولًا.'**
+  String get requestIncomplete;
+
+  /// No description provided for @requestSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الطلب'**
+  String get requestSend;
+
+  /// No description provided for @requestSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال طلبك.'**
+  String get requestSent;
 }
 
 class _CustomerLocalizationsDelegate

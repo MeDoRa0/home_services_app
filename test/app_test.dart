@@ -7,189 +7,129 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
-import 'package:shared/testing.dart';
 
-final _ar = lookupCustomerLocalizations(const Locale('ar'));
-final _sharedAr = lookupSharedLocalizations(const Locale('ar'));
-
-const _plumbing = ServiceCategory(
-  id: 'category-1',
-  nameAr: 'سباكة',
-  nameEn: 'Plumbing',
-  icon: 'plumbing',
-);
+import 'helpers/test_app.dart';
 
 void main() {
-  late FakeAuthRepository auth;
-  late FakeProfileRepository profiles;
-  late FakeCatalogRepository catalog;
-
-  setUp(() {
-    auth = FakeAuthRepository(
-      accounts: {'+201000000001': '123456'},
-      isSignedIn: true,
-    );
-    profiles = FakeProfileRepository(
-      profile: const Profile(
-        id: 'user-1',
-        fullName: 'منى',
-        phone: '201000000001',
-      ),
-    );
-    catalog = FakeCatalogRepository(categories: [_plumbing]);
-  });
-
-  Future<void> pumpApp(
-    WidgetTester tester, {
-    Locale locale = const Locale('ar'),
-  }) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          authRepositoryProvider.overrideWithValue(auth),
-          profileRepositoryProvider.overrideWithValue(profiles),
-          catalogRepositoryProvider.overrideWithValue(catalog),
-          localeProvider.overrideWithBuild((_, _) => locale),
-        ],
-        child: const CustomerApp(
-          config: AppConfig(
-            supabaseUrl: 'https://example.supabase.co',
-            supabasePublishableKey: 'key',
-            demoCustomerPhone: '+201000000001',
-            demoProviderPhone: '+201000000002',
-            demoOtp: '123456',
-          ),
-        ),
-      ),
-    );
-  }
-
-  Future<void> openTab(WidgetTester tester, String label) async {
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text(label),
-      ),
-    );
-    await tester.pumpAndSettle();
-  }
+  late TestApp app;
+  setUp(() => app = TestApp());
 
   group('login', () {
     testWidgets('the demo account opens home, also after signing out', (
       tester,
     ) async {
-      auth.isSignedIn = false;
-      await pumpApp(tester);
+      app.auth.isSignedIn = false;
+      await app.pump(tester);
       expect(find.text(appName), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);
 
-      await tester.tap(find.text(_sharedAr.tryDemo));
+      await tester.tap(find.text(sharedAr.tryDemo));
       await tester.pumpAndSettle();
-      final greeting = find.text(_ar.homeGreeting('منى'));
+      final greeting = find.text(ar.homeGreeting('منى'));
       expect(greeting, findsOneWidget);
       expect(Directionality.of(tester.element(greeting)), TextDirection.rtl);
 
-      await openTab(tester, _ar.tabAccount);
-      await tester.tap(find.text(_sharedAr.signOut));
+      await openTab(tester, ar.tabAccount);
+      await tester.tap(find.text(sharedAr.signOut));
       await tester.pumpAndSettle();
       expect(find.byType(SignInScreen), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);
 
       // The next account must not see the previous profile or tab.
-      profiles.profile = const Profile(id: 'user-2', fullName: 'علي');
-      await tester.tap(find.text(_sharedAr.tryDemo));
+      app.profiles.profile = const Profile(id: 'user-2', fullName: 'علي');
+      await tester.tap(find.text(sharedAr.tryDemo));
       await tester.pumpAndSettle();
-      expect(find.text(_ar.homeGreeting('علي')), findsOneWidget);
+      expect(find.text(ar.homeGreeting('علي')), findsOneWidget);
     });
 
     testWidgets('a saved session opens home without the login screen', (
       tester,
     ) async {
-      await pumpApp(tester);
+      await app.pump(tester);
       expect(find.byType(SignInScreen), findsNothing);
       await tester.pumpAndSettle();
-      expect(find.text(_ar.homeGreeting('منى')), findsOneWidget);
+      expect(find.text(ar.homeGreeting('منى')), findsOneWidget);
     });
   });
 
   group('name', () {
     testWidgets('is asked for once, before the tabs', (tester) async {
-      profiles.profile = null;
-      await pumpApp(tester);
+      app.profiles.profile = null;
+      await app.pump(tester);
       await tester.pumpAndSettle();
-      expect(find.text(_ar.nameTitle), findsOneWidget);
+      expect(find.text(ar.nameTitle), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);
 
       await tester.enterText(find.byType(TextField), '   ');
-      await tester.tap(find.text(_ar.nameContinue));
+      await tester.tap(find.text(ar.nameContinue));
       await tester.pumpAndSettle();
-      expect(find.text(_ar.nameRequired), findsOneWidget);
-      expect(profiles.profile, isNull);
+      expect(find.text(ar.nameRequired), findsOneWidget);
+      expect(app.profiles.profile, isNull);
 
-      profiles.failure = const DataFailure.noConnection();
+      app.profiles.failure = const DataFailure.noConnection();
       await tester.enterText(find.byType(TextField), ' سارة ');
-      await tester.tap(find.text(_ar.nameContinue));
+      await tester.tap(find.text(ar.nameContinue));
       await tester.pumpAndSettle();
-      expect(find.text(_sharedAr.errorNoConnection), findsOneWidget);
+      expect(find.text(sharedAr.errorNoConnection), findsOneWidget);
 
-      profiles.failure = null;
-      await tester.tap(find.text(_ar.nameContinue));
+      app.profiles.failure = null;
+      await tester.tap(find.text(ar.nameContinue));
       await tester.pumpAndSettle();
-      expect(profiles.profile?.fullName, 'سارة');
-      expect(find.text(_ar.homeGreeting('سارة')), findsOneWidget);
+      expect(app.profiles.profile?.fullName, 'سارة');
+      expect(find.text(ar.homeGreeting('سارة')), findsOneWidget);
     });
 
     testWidgets('cannot be sent twice while it is being saved', (tester) async {
-      profiles.profile = null;
-      await pumpApp(tester);
+      app.profiles.profile = null;
+      await app.pump(tester);
       await tester.pumpAndSettle();
 
-      profiles.pending = Completer();
+      app.profiles.pending = Completer();
       await tester.enterText(find.byType(TextField), 'سارة');
-      await tester.tap(find.text(_ar.nameContinue));
+      await tester.tap(find.text(ar.nameContinue));
       await tester.pump();
       final button = tester.widget<FilledButton>(find.byType(FilledButton));
       expect(button.onPressed, isNull);
 
-      profiles.pending!.complete();
+      app.profiles.pending!.complete();
       await tester.pumpAndSettle();
-      expect(find.text(_ar.homeGreeting('سارة')), findsOneWidget);
+      expect(find.text(ar.homeGreeting('سارة')), findsOneWidget);
     });
 
     testWidgets('can be changed from the account tab', (tester) async {
-      await pumpApp(tester);
+      await app.pump(tester);
       await tester.pumpAndSettle();
-      await openTab(tester, _ar.tabAccount);
+      await openTab(tester, ar.tabAccount);
       expect(find.text('+201000000001'), findsOneWidget);
 
-      await tester.tap(find.byTooltip(_ar.nameEditTitle));
+      await tester.tap(find.byTooltip(ar.nameEditTitle));
       await tester.pumpAndSettle();
       await tester.enterText(find.widgetWithText(TextField, 'منى'), 'منى علي');
-      await tester.tap(find.text(_ar.nameSave));
+      await tester.tap(find.text(ar.nameSave));
       await tester.pumpAndSettle();
-      expect(find.text(_ar.nameSave), findsNothing);
+      expect(find.text(ar.nameSave), findsNothing);
       expect(find.text('منى علي'), findsOneWidget);
     });
 
     testWidgets('a failed profile load can be retried or signed out of', (
       tester,
     ) async {
-      profiles.failure = const DataFailure.noConnection();
-      await pumpApp(tester);
+      app.profiles.failure = const DataFailure.noConnection();
+      await app.pump(tester);
       await tester.pumpAndSettle();
-      expect(find.text(_sharedAr.errorNoConnection), findsOneWidget);
+      expect(find.text(sharedAr.errorNoConnection), findsOneWidget);
       expect(find.byType(SignOutButton), findsOneWidget);
 
-      profiles
+      app.profiles
         ..failure = null
         ..pending = Completer();
-      await tester.tap(find.text(_sharedAr.retry));
+      await tester.tap(find.text(sharedAr.retry));
       await tester.pump();
       expect(find.byType(LoadingView), findsOneWidget);
 
-      profiles.pending!.complete();
+      app.profiles.pending!.complete();
       await tester.pumpAndSettle();
-      expect(find.text(_ar.homeGreeting('منى')), findsOneWidget);
+      expect(find.text(ar.homeGreeting('منى')), findsOneWidget);
     });
   });
 
@@ -197,45 +137,45 @@ void main() {
     testWidgets('loads the categories, and retries after an error', (
       tester,
     ) async {
-      catalog.pending = Completer();
-      await pumpApp(tester);
+      app.catalog.pending = Completer();
+      await app.pump(tester);
       await tester.pump();
       expect(find.byType(LoadingView), findsOneWidget);
-      expect(find.text(_ar.requestService), findsOneWidget);
+      expect(find.text(ar.requestService), findsOneWidget);
 
-      catalog.failure = const DataFailure();
-      catalog.pending!.complete();
+      app.catalog.failure = const DataFailure();
+      app.catalog.pending!.complete();
       await tester.pumpAndSettle();
-      expect(find.text(_sharedAr.errorGeneric), findsOneWidget);
+      expect(find.text(sharedAr.errorGeneric), findsOneWidget);
 
-      catalog.failure = null;
-      await tester.tap(find.text(_sharedAr.retry));
+      app.catalog.failure = null;
+      await tester.tap(find.text(sharedAr.retry));
       await tester.pumpAndSettle();
       expect(find.text('سباكة'), findsOneWidget);
       expect(find.byIcon(Icons.plumbing), findsOneWidget);
     });
 
     testWidgets('says when there are no categories', (tester) async {
-      catalog.categories = [];
-      await pumpApp(tester);
+      app.catalog.categories = [];
+      await app.pump(tester);
       await tester.pumpAndSettle();
-      expect(find.text(_ar.categoriesEmpty), findsOneWidget);
+      expect(find.text(ar.categoriesEmpty), findsOneWidget);
     });
 
     testWidgets('the request button opens a screen that back closes', (
       tester,
     ) async {
-      await pumpApp(tester);
+      await app.pump(tester);
       await tester.pumpAndSettle();
-      await tester.tap(find.text(_ar.requestService));
+      await tester.tap(find.text(ar.requestService));
       await tester.pumpAndSettle();
-      expect(find.text(_ar.newRequestTitle), findsOneWidget);
+      expect(find.text(ar.newRequestTitle), findsOneWidget);
 
       // The Android back button.
       expect(await tester.binding.handlePopRoute(), isTrue);
       await tester.pumpAndSettle();
-      expect(find.text(_ar.newRequestTitle), findsNothing);
-      expect(find.text(_ar.requestService), findsOneWidget);
+      expect(find.text(ar.newRequestTitle), findsNothing);
+      expect(find.text(ar.requestService), findsOneWidget);
     });
 
     test('an unknown icon name gets the general icon', () {
@@ -247,22 +187,19 @@ void main() {
     testWidgets('every tab fits a small phone with large text in $locale', (
       tester,
     ) async {
-      tester.view
-        ..devicePixelRatio = 1
-        ..physicalSize = const Size(360, 640);
-      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
-      addTearDown(tester.view.reset);
-      addTearDown(tester.platformDispatcher.clearAllTestValues);
-
+      useSmallPhone(tester);
       final l10n = lookupCustomerLocalizations(locale);
-      await pumpApp(tester, locale: locale);
+      await app.pump(tester, locale: locale);
       await tester.pumpAndSettle();
-      expect(find.text(_plumbing.nameIn(locale)), findsOneWidget);
+      expect(find.text(plumbing.nameIn(locale)), findsOneWidget);
 
       await openTab(tester, l10n.tabRequests);
       expect(find.text(l10n.requestsEmpty), findsOneWidget);
       await openTab(tester, l10n.tabNotifications);
-      expect(find.text(l10n.notificationsEmpty), findsOneWidget);
+      expect(
+        find.text(lookupSharedLocalizations(locale).notificationsEmpty),
+        findsOneWidget,
+      );
       await openTab(tester, l10n.tabAccount);
       expect(find.text(l10n.language), findsOneWidget);
     });

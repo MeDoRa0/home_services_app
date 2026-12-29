@@ -1,19 +1,31 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
 import '../l10n/l10n.dart';
+import '../router/app_router.dart';
 
-/// Always empty until task C-02 connects the shared notification center.
 class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});
+
+  void _open(BuildContext context, AppNotification item) {
+    switch (item.type) {
+      case NotificationType.requestExpiredNoOffers ||
+          NotificationType.requestExpiredNoAgreement ||
+          NotificationType.requestExpiredNoNewTime:
+        context.push(AppRoutes.newRequest);
+      default:
+      // The screens of requests (C-03) and bookings (C-05) come later.
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.tabNotifications)),
-      body: EmptyView(
-        icon: Icons.notifications_outlined,
-        title: context.l10n.notificationsEmpty,
+      body: NotificationCenter(
+        audience: NotificationAudience.customer,
+        onOpen: (item) => _open(context, item),
       ),
     );
   }

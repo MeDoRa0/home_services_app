@@ -1,17 +1,32 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared/shared.dart';
 
 import '../l10n/l10n.dart';
 
 /// The four tabs. Each one keeps its state while another is open.
-class AppShell extends StatelessWidget {
+class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.shell});
 
   final StatefulNavigationShell shell;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final unread =
+        ref
+            .watch(
+              unreadNotificationCountProvider(NotificationAudience.customer),
+            )
+            .value ??
+        0;
+    Widget withUnread(IconData icon) => Badge.count(
+      count: unread,
+      isLabelVisible: unread > 0,
+      child: Icon(icon),
+    );
+
     return Scaffold(
       body: shell,
       bottomNavigationBar: NavigationBar(
@@ -31,8 +46,8 @@ class AppShell extends StatelessWidget {
             label: l10n.tabRequests,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.notifications_outlined),
-            selectedIcon: const Icon(Icons.notifications),
+            icon: withUnread(Icons.notifications_outlined),
+            selectedIcon: withUnread(Icons.notifications),
             label: l10n.tabNotifications,
           ),
           NavigationDestination(

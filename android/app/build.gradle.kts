@@ -1,8 +1,19 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+/** The value given to Flutter with --dart-define-from-file, or an empty string. */
+fun dartDefine(name: String): String =
+    (findProperty("dart-defines") as String?).orEmpty()
+        .split(",")
+        .map { String(Base64.getDecoder().decode(it)) }
+        .firstOrNull { it.startsWith("$name=") }
+        ?.substringAfter("=")
+        .orEmpty()
 
 android {
     namespace = "com.bytktamam.customer"
@@ -26,6 +37,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["mapsApiKey"] = dartDefine("GOOGLE_MAPS_ANDROID_KEY")
     }
 
     buildTypes {

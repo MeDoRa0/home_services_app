@@ -46,6 +46,13 @@ class AccountScreen extends ConsumerWidget {
                 ),
                 const Divider(height: 1),
                 ListTile(
+                  leading: const Icon(Icons.location_on_outlined),
+                  title: Text(l10n.addressesTitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(AppRoutes.addresses),
+                ),
+                const Divider(height: 1),
+                ListTile(
                   leading: const Icon(Icons.translate),
                   title: Text(l10n.language),
                   trailing: const LanguageToggle(),

@@ -97,7 +97,7 @@ class _CategoryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       padding: const EdgeInsetsDirectional.all(AppSpacing.sm),
-      onTap: () => context.push(AppRoutes.newRequest),
+      onTap: () => context.push(AppRoutes.newRequestIn(category.id)),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.stretch,

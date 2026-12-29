@@ -39,6 +39,7 @@ export 'src/widgets/empty_view.dart';
 export 'src/widgets/error_view.dart';
 export 'src/widgets/language_toggle.dart';
 export 'src/widgets/loading_view.dart';
+export 'src/widgets/show_failure.dart';
 export 'src/widgets/star_rating.dart';
 export 'src/widgets/status_badge.dart';
 export 'src/widgets/status_timeline.dart';

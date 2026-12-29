@@ -22,8 +22,85 @@
   "categoriesTitle": "الخدمات",
   "categoriesEmpty": "لا توجد خدمات متاحة الآن",
   "newRequestTitle": "طلب جديد",
-  "newRequestSoon": "إنشاء الطلبات سيتاح قريبًا",
   "requestsEmpty": "لا توجد طلبات بعد",
-  "notificationsEmpty": "لا توجد إشعارات",
-  "language": "اللغة"
+  "language": "اللغة",
+  "listSeparator": "، ",
+  "keep": "رجوع",
+  "addressesTitle": "عناويني",
+  "addressesEmpty": "لا توجد عناوين محفوظة",
+  "addressesEmptyHint": "احفظ عنوانك لتطلب الخدمة أسرع.",
+  "addressAdd": "إضافة عنوان",
+  "addressEdit": "تعديل العنوان",
+  "addressSave": "حفظ العنوان",
+  "addressDelete": "حذف",
+  "addressDeleteQuestion": "حذف عنوان «{label}»؟",
+  "@addressDeleteQuestion": {
+    "placeholders": {
+      "label": { "type": "String" }
+    }
+  },
+  "addressDefault": "العنوان الافتراضي",
+  "addressMakeDefault": "جعله الافتراضي",
+  "addressLabel": "اسم العنوان",
+  "addressLabelHint": "مثل: المنزل",
+  "addressLabelRequired": "اكتب اسمًا للعنوان.",
+  "addressArea": "المنطقة",
+  "addressAreaRequired": "اختر المنطقة.",
+  "addressStreet": "الشارع",
+  "addressStreetRequired": "اكتب اسم الشارع.",
+  "addressBuilding": "رقم أو اسم العمارة",
+  "addressBuildingRequired": "اكتب رقم العمارة أو اسمها.",
+  "addressFloor": "الدور",
+  "addressApartment": "الشقة",
+  "addressLandmark": "علامة مميزة (اختياري)",
+  "addressBuildingNumber": "عمارة {value}",
+  "@addressBuildingNumber": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "addressFloorNumber": "الدور {value}",
+  "@addressFloorNumber": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "addressApartmentNumber": "شقة {value}",
+  "@addressApartmentNumber": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "pinTitle": "المكان على الخريطة",
+  "pinHint": "اضغط على مكانك، أو اسحب العلامة لتعديله.",
+  "pinConfirm": "تأكيد المكان",
+  "pinAdd": "تحديد المكان على الخريطة (اختياري)",
+  "pinChange": "تم تحديد المكان. تغييره؟",
+  "pinRemove": "إزالة المكان",
+  "photosTitle": "صور المشكلة",
+  "photosHint": "اختياري، حتى {count} صور.",
+  "@photosHint": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "photoFromCamera": "الكاميرا",
+  "photoFromGallery": "المعرض",
+  "photoRemove": "إزالة الصورة",
+  "photoFailed": "تعذّر فتح الصورة. تأكد من السماح للتطبيق بالكاميرا والصور، أو اختر صورة أخرى.",
+  "windowFrom": "من",
+  "windowTo": "إلى",
+  "requestCategory": "نوع الخدمة",
+  "requestCategoryRequired": "اختر نوع الخدمة.",
+  "requestDescription": "وصف المشكلة",
+  "requestDescriptionHint": "مثل: حنفية المطبخ تسرّب الماء.",
+  "requestDescriptionRequired": "اكتب وصفًا للمشكلة.",
+  "requestAddress": "العنوان",
+  "requestOtherAddress": "عنوان آخر",
+  "requestAddressNote": "أي تعديل هنا يخص هذا الطلب فقط.",
+  "requestWindow": "موعد وصول الفني",
+  "requestWindowOver": "موعد الوصول فات. اختر موعدًا آخر.",
+  "requestIncomplete": "أكمل البيانات المطلوبة أولًا.",
+  "requestSend": "إرسال الطلب",
+  "requestSent": "تم إرسال طلبك."
 }
