@@ -66,7 +66,7 @@
 | `negotiations` | `id, request_id, offer_id, customer_id, provider_id, customer_name, provider_name, status` | الطرفان |
 | `proposals` | `negotiation_id, version, author_id, price_piasters, arrival_at, deposit_piasters` | الطرفان |
 | `chat_messages` | `id, negotiation_id, sender_id, body, image_path, created_at` | الطرفان والمحادثة مفتوحة |
-| `bookings` | `id, request_id, negotiation_id, category_id, area_id, customer_id, provider_id, customer_name, provider_name, price_piasters, appointment_at, deposit_piasters, cancellation_fee_piasters, payment_method, status, completion_requested_at, customer_said_done, cancelled_by, cancel_reason` | الطرفان |
+| `bookings` | `id, request_id, negotiation_id, category_id, area_id, customer_id, provider_id, customer_name, provider_name, price_piasters, appointment_at, deposit_piasters, cancellation_fee_piasters, payment_method, status, completion_requested_at, customer_said_done, cancelled_by, cancel_reason, created_at` | الطرفان |
 | `reviews` | `id, booking_id, provider_id, overall, quality, punctuality, professionalism, comment, reply, created_at` | الجميع |
 | `notifications` | `id, audience, type, data, read_at, created_at` | صاحبها |
 | `commission_entries` | `id, provider_id, booking_id, kind, amount_piasters, created_at`، و`kind` هي `commission` (موجبة) أو `settlement` (سالبة) | الفني صاحبها |
@@ -172,7 +172,19 @@
 - خطوات الفني كلها في `private.advance_booking`، وترسل للعميل `completion_requested` عند طلب الإنهاء و`booking_status_changed` في الباقي. `data` فيها `request_id` و`booking_id`.
 - كود الوصول 8 أرقام. إصدار كود جديد يلغي السابق. `CODE_EXPIRED` تعني أن العميل يجب أن يعرض كودًا جديدًا، وترجع أيضًا بعد 5 محاولات خاطئة.
 - `resume_work` تمسح `completion_requested_at` و`customer_said_done`، فتبدأ المهلة من جديد في المرة التالية.
-- الدالة التي تنهي حجزًا (F-07) تقفل سطر التفاوض أيضًا، لأن `send_message` تعتمد على هذا القفل حتى لا تُحفظ رسالة بعد إغلاق المحادثة.
+- الدالة التي تنهي حجزًا تقفل الطلب ثم الحجز ثم التفاوض ثم الفني، بهذا الترتيب. `send_message` تعتمد على قفل التفاوض حتى لا تُحفظ رسالة بعد إغلاق المحادثة.
+
+**قيم الإلغاء والإغلاق والتقييم:**
+
+- `cancel_booking`: العميل من `confirmed` إلى `in_progress`، والفني من `confirmed` إلى `arrived`. سبب من قائمة الطرف الآخر يرجع `INVALID_INPUT`. الملاحظة 500 حرف كحد أقصى ولا يقرؤها أي طرف.
+- عند الإلغاء يصبح التفاوض `ended` والعرض `closed`، ويعود وقت الفني متاحًا.
+- `renewal_deadline` = وقت إلغاء الفني + `renewal_hours`. العميل يستلم `request_needs_new_time` إذا انتهت الفترة، وإلا `booking_cancelled`. إذا انتهت الفترة لاحقًا قبل المهلة يستلم `request_needs_new_time` وقتها.
+- الفنيون المناسبون يستلمون `request_reopened` عند إلغاء الفني، و`request_available` بعد اختيار موعد جديد.
+- `respond_completion` بـ`false` ترسل `customer_not_done` مرة واحدة لكل طلب إنهاء. الإغلاق التلقائي يرسل للعميل `booking_status_changed`.
+- العمولة تُقرَّب لأسفل إلى أقرب قرش. `debt_limit_reached` يُرسل فقط عند الوصول إلى الحد.
+- الطلب المفتوح يصبح `expired` بعد نهاية فترته وبعد `renewal_deadline` إن وُجد، ما لم يكن التفاوض `agreed`. الإشعار `request_expired_no_new_time` إذا كانت المهلة بعد نهاية الفترة، ثم `request_expired_no_agreement` إذا وُجد عرض `active`، وإلا `request_expired_no_offers`.
+- التعليق ورد الفني 1000 حرف كحد أقصى لكل منهما. `rating` متوسط `overall` بخانتين عشريتين، و`null` دون تقييمات. `is_new` تعني عدم وجود حجز `completed`.
+- `private.run_scheduled_tasks()` في schema غير مكشوف، ولا يستدعيها أي تطبيق.
 
 **ملاحظة `confirm_arrival`:** الكود الخاطئ يجب أن يزيد عدد المحاولات. استخدام `raise exception` يلغي هذه الزيادة مع الـtransaction، لذلك ترجع الدالة `{"ok": false, "error": "CODE_INVALID"}` بدل رفع خطأ.
 

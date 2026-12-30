@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../data/data_failure.dart';
 import '../data/supabase_request.dart';
 import '../data/table_changes.dart';
+import '../requests/service_request.dart';
 import 'booking.dart';
 
 final bookingRepositoryProvider = Provider<BookingRepository>(
@@ -18,6 +19,12 @@ abstract interface class BookingRepository {
 
   /// Emits when [getBooking] should be read again.
   Stream<void> bookingChanges(String id);
+
+  /// The last booking of a request, or null before the first. A request that
+  /// its provider cancelled can be booked again.
+  Future<Booking?> getLatestForRequest(String requestId);
+
+  Future<BookingRules> getRules();
 
   /// Every booking of the signed-in provider, the latest appointment first.
   Future<List<Booking>> getOwnAsProvider();
@@ -52,6 +59,27 @@ abstract interface class BookingRepository {
 
   /// Takes [requestCompletion] back.
   Future<void> resumeWork(String id);
+
+  /// The customer's answer to [requestCompletion]. Done completes the booking
+  /// at once. Not done is only recorded: the booking still completes by itself.
+  Future<void> answerCompletion(String id, {required bool isDone});
+
+  /// Closes the request too. Possible until the provider asks for the
+  /// completion.
+  Future<void> cancelAsCustomer(
+    String id,
+    CustomerCancelReason reason, {
+    String? note,
+  });
+
+  /// Opens the request again for other providers, or closes it when the
+  /// customer is absent. Possible until the work starts. Fails with `TOO_EARLY`
+  /// when the customer may still come.
+  Future<void> cancelAsProvider(
+    String id,
+    ProviderCancelReason reason, {
+    String? note,
+  });
 }
 
 class SupabaseBookingRepository implements BookingRepository {
@@ -61,12 +89,19 @@ class SupabaseBookingRepository implements BookingRepository {
       'id, request_id, negotiation_id, category_id, area_id, provider_id, '
       'customer_name, provider_name, price_piasters, appointment_at, '
       'deposit_piasters, cancellation_fee_piasters, payment_method, status, '
-      'completion_requested_at, customer_said_done';
+      'completion_requested_at, customer_said_done, cancelled_by';
 
   final SupabaseClient _client;
 
   Future<void> _step(String function, String id) => guardRequest(
     () => _client.rpc<void>(function, params: {'p_booking_id': id}),
+  );
+
+  Future<void> _cancel(String id, String reason, String? note) => guardRequest(
+    () => _client.rpc<void>(
+      'cancel_booking',
+      params: {'p_booking_id': id, 'p_reason': reason, 'p_note': note},
+    ),
   );
 
   @override
@@ -84,6 +119,36 @@ class SupabaseBookingRepository implements BookingRepository {
   @override
   Stream<void> bookingChanges(String id) =>
       tableChanges(_client, table: 'bookings', column: 'id', value: id);
+
+  @override
+  Future<Booking?> getLatestForRequest(String requestId) =>
+      guardRequest(() async {
+        final row = await _client
+            .from('bookings')
+            .select(_columns)
+            .eq('request_id', requestId)
+            .order('created_at')
+            .limit(1)
+            .maybeSingle();
+        return row == null ? null : Booking.fromJson(row);
+      });
+
+  @override
+  Future<BookingRules> getRules() => guardRequest(() async {
+    const timeout = 'completion_timeout_minutes';
+    const absentWait = 'absent_wait_minutes';
+    final rows = await _client.from('settings').select('key, value').inFilter(
+      'key',
+      [timeout, absentWait],
+    );
+    final minutes = {
+      for (final row in rows) row['key'] as String: row['value'] as int,
+    };
+    return BookingRules(
+      completionTimeout: Duration(minutes: minutes[timeout]!),
+      absentWait: Duration(minutes: minutes[absentWait]!),
+    );
+  });
 
   @override
   Future<List<Booking>> getOwnAsProvider() => guardRequest(() async {
@@ -153,4 +218,27 @@ class SupabaseBookingRepository implements BookingRepository {
 
   @override
   Future<void> resumeWork(String id) => _step('resume_work', id);
+
+  @override
+  Future<void> answerCompletion(String id, {required bool isDone}) =>
+      guardRequest(
+        () => _client.rpc<void>(
+          'respond_completion',
+          params: {'p_booking_id': id, 'p_done': isDone},
+        ),
+      );
+
+  @override
+  Future<void> cancelAsCustomer(
+    String id,
+    CustomerCancelReason reason, {
+    String? note,
+  }) => _cancel(id, reason.code, note);
+
+  @override
+  Future<void> cancelAsProvider(
+    String id,
+    ProviderCancelReason reason, {
+    String? note,
+  }) => _cancel(id, reason.code, note);
 }

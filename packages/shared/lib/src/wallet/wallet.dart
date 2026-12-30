@@ -17,3 +17,28 @@ class Wallet {
   /// Whether the debt has reached the limit, which stops new offers.
   final bool isBlocked;
 }
+
+enum WalletEntryKind { commission, settlement }
+
+/// One change of the debt. Times are in UTC.
+class WalletEntry {
+  const WalletEntry({
+    required this.id,
+    required this.kind,
+    required this.amountPiasters,
+    required this.createdAt,
+  });
+
+  WalletEntry.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as String,
+      kind = WalletEntryKind.values.byName(json['kind'] as String),
+      amountPiasters = json['amount_piasters'] as int,
+      createdAt = DateTime.parse(json['created_at'] as String).toUtc();
+
+  final String id;
+  final WalletEntryKind kind;
+
+  /// Negative for a settlement.
+  final int amountPiasters;
+  final DateTime createdAt;
+}

@@ -105,6 +105,7 @@ test('confirming books the agreed terms and closes everything else', async () =>
     customer_said_done: null,
     cancelled_by: null,
     cancel_reason: null,
+    cancel_note: null,
   });
 
   assert.equal(await statusOf('service_requests', requestId), 'booked');

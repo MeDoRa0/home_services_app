@@ -252,6 +252,48 @@ void main() {
           (client) => SupabaseBookingRepository(client).resumeWork('b1'),
           {'p_booking_id': 'b1'},
         ),
+        'respond_completion': (
+          (client) =>
+              SupabaseBookingRepository(client)
+                  .answerCompletion('b1', isDone: false),
+          {'p_booking_id': 'b1', 'p_done': false},
+        ),
+        'cancel_booking': (
+          (client) => SupabaseBookingRepository(client).cancelAsCustomer(
+            'b1',
+            CustomerCancelReason.foundFaster,
+            note: 'سافرت',
+          ),
+          {'p_booking_id': 'b1', 'p_reason': 'found_faster', 'p_note': 'سافرت'},
+        ),
+        'submit_review': (
+          (client) => SupabaseReviewRepository(client).submit(
+            'b1',
+            const ReviewRatings(
+              overall: 4,
+              quality: 5,
+              punctuality: 3,
+              professionalism: 1,
+            ),
+            comment: 'ممتاز',
+          ),
+          {
+            'p_booking_id': 'b1',
+            'p_overall': 4,
+            'p_quality': 5,
+            'p_punctuality': 3,
+            'p_professionalism': 1,
+            'p_comment': 'ممتاز',
+          },
+        ),
+        'reply_review': (
+          (client) => SupabaseReviewRepository(client).reply('v1', 'شكرًا'),
+          {'p_review_id': 'v1', 'p_body': 'شكرًا'},
+        ),
+        'settle_debt_demo': (
+          (client) => SupabaseWalletRepository(client).settleDebtDemo(),
+          {},
+        ),
         'get_wallet': (
           (client) => SupabaseWalletRepository(client).getWallet(),
           {},
@@ -291,6 +333,19 @@ void main() {
     });
   });
 
+  test('a provider cancels a booking with another set of reasons', () async {
+    final supabase = await signedIn((_) => noContent);
+
+    await SupabaseBookingRepository(supabase.client)
+        .cancelAsProvider('b1', ProviderCancelReason.customerAbsent);
+
+    expect(jsonDecode(supabase.requests.single.body), {
+      'p_booking_id': 'b1',
+      'p_reason': 'customer_absent',
+      'p_note': null,
+    });
+  });
+
   test('the statuses and cancel reasons are those of the database', () {
     Set<String> valuesOf(String table, String column) {
       final definition = RegExp(
@@ -306,6 +361,22 @@ void main() {
       };
     }
 
+    // The table has one list of reasons for each side.
+    for (final (side, reasons) in [
+      ('customer', {for (final item in CustomerCancelReason.values) item.code}),
+      ('provider', {for (final item in ProviderCancelReason.values) item.code}),
+    ]) {
+      final values = RegExp(
+        "when '$side' then\\s+cancel_reason in \\((.*?)\\)",
+        dotAll: true,
+      ).firstMatch(sql)![1]!;
+      expect({
+        for (final match in RegExp("'(\\w+)'").allMatches(values)) match[1],
+      }, reasons);
+    }
+    expect(valuesOf('commission_entries', 'kind'), {
+      for (final kind in WalletEntryKind.values) kind.name,
+    });
     expect(valuesOf('service_requests', 'status'), {
       for (final status in RequestStatus.values) status.name,
     });

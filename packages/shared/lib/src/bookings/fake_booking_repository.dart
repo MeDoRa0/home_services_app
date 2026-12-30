@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../data/data_failure.dart';
 import '../data/fake_requests.dart';
+import '../requests/service_request.dart';
 import 'booking.dart';
 import 'booking_repository.dart';
 
@@ -16,6 +17,14 @@ class FakeBookingRepository with FakeRequests implements BookingRepository {
 
   /// The version and payment method in the last [confirm].
   (int, PaymentMethod)? confirmation;
+
+  /// The code of the reason and the note in the last cancellation.
+  (String, String?)? cancellation;
+
+  BookingRules rules = const BookingRules(
+    completionTimeout: Duration(hours: 1),
+    absentWait: Duration(minutes: 15),
+  );
 
   /// The code that [confirmArrival] accepts.
   ArrivalCode arrivalCode = ArrivalCode(
@@ -36,6 +45,18 @@ class FakeBookingRepository with FakeRequests implements BookingRepository {
 
   @override
   Stream<void> bookingChanges(String id) => _changes.stream;
+
+  @override
+  Future<Booking?> getLatestForRequest(String requestId) async {
+    await request();
+    return bookings.where((item) => item.requestId == requestId).firstOrNull;
+  }
+
+  @override
+  Future<BookingRules> getRules() async {
+    await request();
+    return rules;
+  }
 
   @override
   Future<List<Booking>> getOwnAsProvider() async {
@@ -60,7 +81,7 @@ class FakeBookingRepository with FakeRequests implements BookingRepository {
 
   @override
   Future<ArrivalCode> issueArrivalCode(String id) async {
-    await _requireStatus(id, BookingStatus.onTheWay);
+    await _requireStatus(id, {BookingStatus.onTheWay});
     return arrivalCode;
   }
 
@@ -70,7 +91,7 @@ class FakeBookingRepository with FakeRequests implements BookingRepository {
 
   @override
   Future<void> confirmArrival(String id, String code) async {
-    await _requireStatus(id, BookingStatus.onTheWay);
+    await _requireStatus(id, {BookingStatus.onTheWay});
     if (code != arrivalCode.code) throw const DataFailure('CODE_INVALID');
     await _step(id, BookingStatus.onTheWay, BookingStatus.arrived);
   }
@@ -87,16 +108,76 @@ class FakeBookingRepository with FakeRequests implements BookingRepository {
   Future<void> resumeWork(String id) =>
       _step(id, BookingStatus.awaitingConfirmation, BookingStatus.inProgress);
 
-  Future<int> _requireStatus(String id, BookingStatus status) async {
+  @override
+  Future<void> answerCompletion(String id, {required bool isDone}) async {
+    final index = await _requireStatus(id, {
+      BookingStatus.awaitingConfirmation,
+    });
+    _replace(
+      index,
+      isDone ? BookingStatus.completed : BookingStatus.awaitingConfirmation,
+      completionRequestedAt: bookings[index].completionRequestedAt,
+      customerSaidDone: isDone,
+    );
+  }
+
+  @override
+  Future<void> cancelAsCustomer(
+    String id,
+    CustomerCancelReason reason, {
+    String? note,
+  }) async {
+    final index = await _requireStatus(id, {
+      BookingStatus.confirmed,
+      BookingStatus.onTheWay,
+      BookingStatus.arrived,
+      BookingStatus.inProgress,
+    });
+    cancellation = (reason.code, note);
+    _replace(index, BookingStatus.cancelled, cancelledBy: BookingSide.customer);
+  }
+
+  @override
+  Future<void> cancelAsProvider(
+    String id,
+    ProviderCancelReason reason, {
+    String? note,
+  }) async {
+    final index = await _requireStatus(id, {
+      BookingStatus.confirmed,
+      BookingStatus.onTheWay,
+      BookingStatus.arrived,
+    });
+    cancellation = (reason.code, note);
+    _replace(index, BookingStatus.cancelled, cancelledBy: BookingSide.provider);
+  }
+
+  Future<int> _requireStatus(String id, Set<BookingStatus> allowed) async {
     await request();
     final index = _indexOf((item) => item.id == id);
-    return bookings[index].status == status
+    return allowed.contains(bookings[index].status)
         ? index
         : throw const DataFailure('INVALID_TRANSITION');
   }
 
   Future<void> _step(String id, BookingStatus from, BookingStatus to) async {
-    final index = await _requireStatus(id, from);
+    final index = await _requireStatus(id, {from});
+    _replace(
+      index,
+      to,
+      completionRequestedAt: to == BookingStatus.awaitingConfirmation
+          ? DateTime.now().toUtc()
+          : null,
+    );
+  }
+
+  void _replace(
+    int index,
+    BookingStatus status, {
+    DateTime? completionRequestedAt,
+    bool? customerSaidDone,
+    BookingSide? cancelledBy,
+  }) {
     final old = bookings[index];
     bookings[index] = Booking(
       id: old.id,
@@ -110,10 +191,10 @@ class FakeBookingRepository with FakeRequests implements BookingRepository {
       terms: old.terms,
       cancellationFeePiasters: old.cancellationFeePiasters,
       paymentMethod: old.paymentMethod,
-      status: to,
-      completionRequestedAt: to == BookingStatus.awaitingConfirmation
-          ? DateTime.now().toUtc()
-          : null,
+      status: status,
+      completionRequestedAt: completionRequestedAt,
+      customerSaidDone: customerSaidDone,
+      cancelledBy: cancelledBy,
     );
   }
 

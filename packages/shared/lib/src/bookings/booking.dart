@@ -21,6 +21,25 @@ enum BookingStatus {
 /// How the customer pays the provider, outside the app.
 enum PaymentMethod { cash, instapay }
 
+enum BookingSide { customer, provider }
+
+/// Why a provider cancels a booking. A customer has `CustomerCancelReason`.
+enum ProviderCancelReason {
+  emergency('emergency'),
+  health('health'),
+  cannotReach('cannot_reach'),
+  timeMisjudged('time_misjudged'),
+
+  /// Only on the way, and `BookingRules.absentWait` after the appointment.
+  customerAbsent('customer_absent'),
+  other('other');
+
+  const ProviderCancelReason(this.code);
+
+  /// The value in the database.
+  final String code;
+}
+
 /// A confirmed agreement between a customer and a provider. Times are in UTC.
 class Booking {
   const Booking({
@@ -38,6 +57,7 @@ class Booking {
     this.status = BookingStatus.confirmed,
     this.completionRequestedAt,
     this.customerSaidDone,
+    this.cancelledBy,
   });
 
   Booking.fromJson(Map<String, dynamic> json)
@@ -63,7 +83,11 @@ class Booking {
         final String value => DateTime.parse(value).toUtc(),
         _ => null,
       },
-      customerSaidDone = json['customer_said_done'] as bool?;
+      customerSaidDone = json['customer_said_done'] as bool?,
+      cancelledBy = switch (json['cancelled_by']) {
+        final String value => BookingSide.values.byName(value),
+        _ => null,
+      };
 
   final String id;
   final String requestId;
@@ -88,6 +112,25 @@ class Booking {
 
   /// The customer's answer to [completionRequestedAt], or null without one.
   final bool? customerSaidDone;
+
+  /// Null unless [status] is cancelled.
+  final BookingSide? cancelledBy;
+}
+
+/// How long the server waits in some steps of a booking.
+class BookingRules {
+  const BookingRules({
+    required this.completionTimeout,
+    required this.absentWait,
+  });
+
+  /// From `Booking.completionRequestedAt` until the booking completes by
+  /// itself.
+  final Duration completionTimeout;
+
+  /// From the appointment until the provider can say that the customer is
+  /// absent.
+  final Duration absentWait;
 }
 
 /// Proves to the provider's app that the provider is with the customer.

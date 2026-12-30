@@ -14,4 +14,5 @@ export 'src/profile/fake_profile_repository.dart';
 export 'src/provider_account/fake_provider_account_repository.dart';
 export 'src/provider_directory/fake_provider_directory_repository.dart';
 export 'src/requests/fake_request_repository.dart';
+export 'src/reviews/fake_review_repository.dart';
 export 'src/wallet/fake_wallet_repository.dart';

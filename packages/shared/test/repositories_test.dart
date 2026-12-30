@@ -673,7 +673,7 @@ void main() {
         'id,request_id,negotiation_id,category_id,area_id,provider_id,'
         'customer_name,provider_name,price_piasters,appointment_at,'
         'deposit_piasters,cancellation_fee_piasters,payment_method,status,'
-        'completion_requested_at,customer_said_done';
+        'completion_requested_at,customer_said_done,cancelled_by';
     const row = {
       'id': 'b1',
       'request_id': 'r1',
@@ -691,6 +691,7 @@ void main() {
       'status': 'awaiting_confirmation',
       'completion_requested_at': '2026-03-01T14:00:00+02:00',
       'customer_said_done': false,
+      'cancelled_by': null,
     };
 
     test('reads one', () async {
@@ -710,6 +711,48 @@ void main() {
       expect(booking.status, BookingStatus.awaitingConfirmation);
       expect(booking.completionRequestedAt, DateTime.utc(2026, 3, 1, 12));
       expect(booking.customerSaidDone, isFalse);
+      expect(booking.cancelledBy, isNull);
+    });
+
+    test('finds the last one of a request, or none', () async {
+      final supabase = await signedIn(
+        (_) => json([
+          {...row, 'status': 'cancelled', 'cancelled_by': 'provider'},
+        ]),
+      );
+      final repository = SupabaseBookingRepository(supabase.client);
+
+      final booking = await repository.getLatestForRequest('r1');
+
+      expectQuery(supabase, 'bookings', {
+        'select': columns,
+        'request_id': 'eq.r1',
+        'order': 'created_at.desc.nullslast',
+        'limit': '1',
+      });
+      expect(booking!.status, BookingStatus.cancelled);
+      expect(booking.cancelledBy, BookingSide.provider);
+
+      supabase.answer = (_) => json(<Object>[]);
+      expect(await repository.getLatestForRequest('r1'), isNull);
+    });
+
+    test('reads the waiting times', () async {
+      final supabase = await signedIn(
+        (_) => json([
+          {'key': 'absent_wait_minutes', 'value': 15},
+          {'key': 'completion_timeout_minutes', 'value': 60},
+        ]),
+      );
+
+      final rules = await SupabaseBookingRepository(supabase.client).getRules();
+
+      expectQuery(supabase, 'settings', {
+        'select': 'key,value',
+        'key': 'in.("completion_timeout_minutes","absent_wait_minutes")',
+      });
+      expect(rules.completionTimeout, const Duration(hours: 1));
+      expect(rules.absentWait, const Duration(minutes: 15));
     });
 
     test('one that cannot be read is NOT_FOUND', () async {
@@ -845,6 +888,84 @@ void main() {
 
     expect((wallet.debtPiasters, wallet.limitPiasters), (5000, 5000));
     expect(wallet.isBlocked, isTrue);
+  });
+
+  test('reads the own changes of the debt', () async {
+    final supabase = await signedIn(
+      (_) => json([
+        {
+          'id': 'e1',
+          'kind': 'settlement',
+          'amount_piasters': -5000,
+          'created_at': '2026-03-01T12:00:00+02:00',
+        },
+      ]),
+    );
+
+    final entry = (await SupabaseWalletRepository(
+      supabase.client,
+    ).getEntries()).single;
+
+    expectQuery(supabase, 'commission_entries', {
+      'select': 'id,kind,amount_piasters,created_at',
+      'provider_id': 'eq.$userId',
+      'order': 'created_at.desc.nullslast,id.desc.nullslast',
+    });
+    expect(entry.kind, WalletEntryKind.settlement);
+    expect(entry.amountPiasters, -5000);
+    expect(entry.createdAt, DateTime.utc(2026, 3, 1, 10));
+  });
+
+  group('reviews', () {
+    const columns =
+        'id,booking_id,provider_id,overall,quality,punctuality,'
+        'professionalism,comment,reply,created_at';
+    const row = {
+      'id': 'v1',
+      'booking_id': 'b1',
+      'provider_id': 'p1',
+      'overall': 4,
+      'quality': 5,
+      'punctuality': 3,
+      'professionalism': 1,
+      'comment': 'ممتاز',
+      'reply': null,
+      'created_at': '2026-03-01T12:00:00+02:00',
+    };
+
+    test('reads the ones of a provider', () async {
+      final supabase = await signedIn((_) => json([row]));
+
+      final review = (await SupabaseReviewRepository(
+        supabase.client,
+      ).getForProvider('p1')).single;
+
+      expectQuery(supabase, 'reviews', {
+        'select': columns,
+        'provider_id': 'eq.p1',
+        'order': 'created_at.desc.nullslast,id.desc.nullslast',
+      });
+      expect(review.id, 'v1');
+      final ReviewRatings(:overall, :quality, :punctuality, :professionalism) =
+          review.ratings;
+      expect((overall, quality, punctuality, professionalism), (4, 5, 3, 1));
+      expect((review.comment, review.reply), ('ممتاز', null));
+      expect(review.createdAt, DateTime.utc(2026, 3, 1, 10));
+    });
+
+    test('finds the one of a booking, or none', () async {
+      final supabase = await signedIn((_) => json([row]));
+      final repository = SupabaseReviewRepository(supabase.client);
+
+      expect((await repository.getForBooking('b1'))?.bookingId, 'b1');
+      expectQuery(supabase, 'reviews', {
+        'select': columns,
+        'booking_id': 'eq.b1',
+      });
+
+      supabase.answer = (_) => json(<Object>[]);
+      expect(await repository.getForBooking('b1'), isNull);
+    });
   });
 
   group('notifications', () {
