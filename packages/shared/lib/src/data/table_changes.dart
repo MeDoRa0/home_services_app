@@ -34,6 +34,17 @@ Stream<void> tableChanges(
             ),
             callback: (_) => emit(),
           )
+          // The channel is subscribed a moment before the database starts to
+          // send changes, and longer when the server was idle. This event ends
+          // that gap, in which changes are lost.
+          .onSystemEvents((payload) {
+            if (payload case {
+              'extension': 'postgres_changes',
+              'status': 'ok',
+            }) {
+              emit();
+            }
+          })
           .subscribe((status, _) {
             if (status == RealtimeSubscribeStatus.subscribed) emit();
           });
