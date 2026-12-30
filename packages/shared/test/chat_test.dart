@@ -117,6 +117,27 @@ void main() {
     );
   });
 
+  testWidgets('a message has the direction of its own language', (
+    tester,
+  ) async {
+    const directions = {
+      'Are you coming?': TextDirection.ltr,
+      '👍 OK!': TextDirection.ltr,
+      '👍 تمام؟': TextDirection.rtl,
+      '3 حنفيات AB؟': TextDirection.rtl,
+      '450؟': null,
+    };
+    directions.keys.forEach(repository.receive);
+    await pump(tester);
+    for (final MapEntry(key: body, value: direction) in directions.entries) {
+      expect(
+        tester.widget<Text>(find.text(body)).textDirection,
+        direction,
+        reason: body,
+      );
+    }
+  });
+
   testWidgets('older messages are loaded on demand', (tester) async {
     for (var i = 1; i <= 60; i++) {
       repository.receive('رسالة $i');

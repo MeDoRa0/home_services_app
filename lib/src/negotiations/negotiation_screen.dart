@@ -12,9 +12,14 @@ import 'pick_chat_photo.dart';
 
 /// The proposals and the chat with one provider.
 class NegotiationScreen extends ConsumerWidget {
-  const NegotiationScreen({super.key, required this.negotiationId});
+  const NegotiationScreen({
+    super.key,
+    required this.negotiationId,
+    this.startsAtChat = false,
+  });
 
   final String negotiationId;
+  final bool startsAtChat;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,6 +37,7 @@ class NegotiationScreen extends ConsumerWidget {
             }
             return DefaultTabController(
               length: 2,
+              initialIndex: startsAtChat ? 1 : 0,
               child: Column(
                 children: [
                   TabBar(

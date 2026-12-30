@@ -48,6 +48,10 @@ abstract final class AppRoutes {
 
   static String negotiation(String id) => '/negotiation/$id';
 
+  /// The negotiation, starting at its chat.
+  static String chat(String negotiationId) =>
+      '/negotiation/$negotiationId?tab=chat';
+
   static String propose(String negotiationId) =>
       '/negotiation/$negotiationId/propose';
 
@@ -117,8 +121,10 @@ final appRouterProvider = Provider.autoDispose<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.negotiation(':id'),
-        builder: (_, state) =>
-            NegotiationScreen(negotiationId: state.pathParameters['id']!),
+        builder: (_, state) => NegotiationScreen(
+          negotiationId: state.pathParameters['id']!,
+          startsAtChat: state.uri.queryParameters['tab'] == 'chat',
+        ),
       ),
       GoRoute(
         path: AppRoutes.propose(':id'),

@@ -619,6 +619,27 @@ void main() {
     expect(find.text(sharedAr.notificationProposalReceived), findsOneWidget);
   });
 
+  testWidgets('a notification of a message opens the chat', (tester) async {
+    setNegotiation(NegotiationStatus.active);
+    app.chat.receive('وصلت');
+    app.notifications.receive(
+      AppNotification(
+        id: 'x1',
+        audience: NotificationAudience.customer,
+        type: NotificationType.messageReceived,
+        data: const {'request_id': 'r1', 'negotiation_id': 'n-o1'},
+        createdAt: app.now,
+      ),
+    );
+    await app.pump(tester);
+    await tester.pumpAndSettle();
+    await openTab(tester, ar.tabNotifications);
+    await tap(tester, find.text(sharedAr.notificationMessageReceived));
+    expect(find.text('وصلت'), findsOneWidget);
+    await tap(tester, find.byType(BackButton));
+    expectRequestScreen();
+  });
+
   for (final locale in SharedLocalizations.supportedLocales) {
     testWidgets('every step fits a small phone in $locale', (tester) async {
       useSmallPhone(tester);

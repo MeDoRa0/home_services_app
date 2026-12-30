@@ -30,7 +30,11 @@ class NotificationsScreen extends StatelessWidget {
           // The request is below, because the negotiation goes back to it.
           context
             ..push(AppRoutes.request(requestId))
-            ..push(AppRoutes.negotiation(id));
+            ..push(
+              item.type == NotificationType.messageReceived
+                  ? AppRoutes.chat(id)
+                  : AppRoutes.negotiation(id),
+            );
         }
       default:
       // The screens of bookings (C-05) come later.

@@ -7,6 +7,7 @@ import '../l10n/shared_localizations.dart';
 import '../theme/app_theme.dart';
 import '../utils/cairo_time.dart';
 import '../utils/error_message.dart';
+import '../utils/text_direction.dart';
 import '../widgets/empty_view.dart';
 import '../widgets/error_view.dart';
 import '../widgets/loading_view.dart';
@@ -155,7 +156,11 @@ class _Bubble extends StatelessWidget {
           children: [
             if (message.imagePath case final path?) _ChatImage(path: path),
             if (message.body case final body?)
-              Text(body, style: TextStyle(color: color)),
+              Text(
+                body,
+                textDirection: directionOf(body),
+                style: TextStyle(color: color),
+              ),
             Text(
               formatCairoTime(
                 message.createdAt,
