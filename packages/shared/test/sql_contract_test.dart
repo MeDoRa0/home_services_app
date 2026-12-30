@@ -22,6 +22,17 @@ String _readMigrations() {
 void main() {
   final sql = _readMigrations();
 
+  final terms = Terms(
+    pricePiasters: 50000,
+    arrivalAt: DateTime.utc(2026, 3, 1, 10),
+    depositPiasters: 10000,
+  );
+  const termsParams = {
+    'p_price_piasters': 50000,
+    'p_arrival_at': '2026-03-01T10:00:00.000Z',
+    'p_deposit_piasters': 10000,
+  };
+
   /// Argument names of each public function. A later definition wins.
   final sqlArguments = {
     for (final match in RegExp(
@@ -162,8 +173,56 @@ void main() {
                   .markAllRead(NotificationAudience.customer),
           {'p_audience': 'customer', 'p_ids': null},
         ),
+        'list_offers': (
+          (client) => SupabaseOfferRepository(client).getReceivedOffers('r1'),
+          {'p_request_id': 'r1'},
+        ),
+        'submit_offer': (
+          (client) =>
+              SupabaseOfferRepository(client)
+                  .submit('r1', terms, cancellationFeePiasters: 5000),
+          {
+            'p_request_id': 'r1',
+            ...termsParams,
+            'p_cancellation_fee_piasters': 5000,
+          },
+        ),
+        'withdraw_offer': (
+          (client) => SupabaseOfferRepository(client).withdraw('o1'),
+          {'p_offer_id': 'o1'},
+        ),
+        'start_negotiation': (
+          (client) => SupabaseNegotiationRepository(client).start('o1'),
+          {'p_offer_id': 'o1'},
+        ),
+        'propose': (
+          (client) =>
+              SupabaseNegotiationRepository(client).propose('n1', terms),
+          {'p_negotiation_id': 'n1', ...termsParams},
+        ),
+        'accept_proposal': (
+          (client) => SupabaseNegotiationRepository(client).accept('n1', 2),
+          {'p_negotiation_id': 'n1', 'p_version': 2},
+        ),
+        'end_negotiation': (
+          (client) => SupabaseNegotiationRepository(client).end('n1'),
+          {'p_negotiation_id': 'n1'},
+        ),
+        'send_message': (
+          (client) =>
+              SupabaseChatRepository(client)
+                  .send('n1', body: 'أهلًا', image: jpeg),
+          {
+            'p_negotiation_id': 'n1',
+            'p_body': 'أهلًا',
+            'p_image_path': startsWith('$userId/'),
+          },
+        ),
+        'get_wallet': (
+          (client) => SupabaseWalletRepository(client).getWallet(),
+          {},
+        ),
       };
-
   calls.forEach((function, call) {
     final (run, arguments) = call;
     test('$function gets the arguments of its SQL definition', () async {
@@ -199,22 +258,31 @@ void main() {
   });
 
   test('the statuses and cancel reasons are those of the database', () {
-    final table = RegExp(
-      r'create table public\.service_requests \((.*?)\n\);',
-      dotAll: true,
-    ).firstMatch(sql)![1]!;
-    Set<String> valuesOf(String column) => {
-      for (final match in RegExp("'(\\w+)'").allMatches(
-        RegExp('$column in \\((.*?)\\)', dotAll: true).firstMatch(table)![1]!,
-      ))
-        match[1]!,
-    };
+    Set<String> valuesOf(String table, String column) {
+      final definition = RegExp(
+        'create table public\\.$table \\((.*?)\\n\\);',
+        dotAll: true,
+      ).firstMatch(sql)![1]!;
+      final values = RegExp(
+        '$column in \\((.*?)\\)',
+        dotAll: true,
+      ).firstMatch(definition)![1]!;
+      return {
+        for (final match in RegExp("'(\\w+)'").allMatches(values)) match[1]!,
+      };
+    }
 
-    expect(valuesOf('status'), {
+    expect(valuesOf('service_requests', 'status'), {
       for (final status in RequestStatus.values) status.name,
     });
-    expect(valuesOf('cancel_reason'), {
+    expect(valuesOf('service_requests', 'cancel_reason'), {
       for (final reason in CustomerCancelReason.values) reason.code,
+    });
+    expect(valuesOf('offers', 'status'), {
+      for (final status in OfferStatus.values) status.name,
+    });
+    expect(valuesOf('negotiations', 'status'), {
+      for (final status in NegotiationStatus.values) status.name,
     });
   });
 

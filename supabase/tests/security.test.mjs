@@ -146,7 +146,7 @@ test('users execute only the policy helpers in the private schema, and anon cann
        and has_function_privilege('authenticated', p.oid, 'EXECUTE')
      order by 1`,
   );
-  assert.deepEqual(executable, ['is_admin', 'provider_request_ids']);
+  assert.deepEqual(executable, ['is_admin', 'open_chat_ids', 'provider_request_ids']);
   await assert.rejects(
     runAs(db, { role: 'anon' }, (tx) => tx.query('select private.is_admin()')),
     /permission denied for schema private/,

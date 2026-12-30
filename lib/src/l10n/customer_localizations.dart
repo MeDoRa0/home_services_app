@@ -338,18 +338,6 @@ abstract class CustomerLocalizations {
   /// **'سبب آخر'**
   String get cancelReasonOther;
 
-  /// No description provided for @photoOpen.
-  ///
-  /// In ar, this message translates to:
-  /// **'فتح الصورة'**
-  String get photoOpen;
-
-  /// No description provided for @photoClose.
-  ///
-  /// In ar, this message translates to:
-  /// **'إغلاق'**
-  String get photoClose;
-
   /// No description provided for @directoryTitle.
   ///
   /// In ar, this message translates to:

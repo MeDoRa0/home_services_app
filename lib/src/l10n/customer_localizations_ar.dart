@@ -136,12 +136,6 @@ class CustomerLocalizationsAr extends CustomerLocalizations {
   String get cancelReasonOther => 'سبب آخر';
 
   @override
-  String get photoOpen => 'فتح الصورة';
-
-  @override
-  String get photoClose => 'إغلاق';
-
-  @override
   String get directoryTitle => 'تصفح الفنيين';
 
   @override

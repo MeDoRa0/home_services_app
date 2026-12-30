@@ -4,7 +4,6 @@ import 'package:shared/shared.dart';
 
 import '../l10n/l10n.dart';
 import '../widgets/async_view.dart';
-import '../widgets/photo_grid.dart';
 import 'directory_providers.dart';
 import 'provider_reputation.dart';
 

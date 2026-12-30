@@ -19,6 +19,47 @@ class SharedLocalizationsAr extends SharedLocalizations {
   String get retry => 'إعادة المحاولة';
 
   @override
+  String get photoOpen => 'فتح الصورة';
+
+  @override
+  String get photoClose => 'إغلاق';
+
+  @override
+  String get priceLabel => 'السعر';
+
+  @override
+  String get arrivalLabel => 'موعد الوصول';
+
+  @override
+  String get depositLabel => 'العربون';
+
+  @override
+  String get cancellationFeeLabel => 'رسوم المشوار';
+
+  @override
+  String get proposalMine => 'اقتراحك';
+
+  @override
+  String proposalFrom(String name) {
+    return 'اقتراح $name';
+  }
+
+  @override
+  String get chatEmpty => 'ابدأ المحادثة برسالة أو صورة';
+
+  @override
+  String get chatMessage => 'اكتب رسالة';
+
+  @override
+  String get chatSend => 'إرسال';
+
+  @override
+  String get chatAddImage => 'إرسال صورة';
+
+  @override
+  String get chatOlder => 'عرض الرسائل الأقدم';
+
+  @override
   String get configMissing => 'إعدادات التطبيق ناقصة. أضف القيم التالية:';
 
   @override

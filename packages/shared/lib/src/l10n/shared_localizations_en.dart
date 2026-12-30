@@ -19,6 +19,47 @@ class SharedLocalizationsEn extends SharedLocalizations {
   String get retry => 'Try again';
 
   @override
+  String get photoOpen => 'Open photo';
+
+  @override
+  String get photoClose => 'Close';
+
+  @override
+  String get priceLabel => 'Price';
+
+  @override
+  String get arrivalLabel => 'Arrival time';
+
+  @override
+  String get depositLabel => 'Deposit';
+
+  @override
+  String get cancellationFeeLabel => 'Call-out fee';
+
+  @override
+  String get proposalMine => 'Your proposal';
+
+  @override
+  String proposalFrom(String name) {
+    return 'Proposal from $name';
+  }
+
+  @override
+  String get chatEmpty => 'Start the chat with a message or a photo';
+
+  @override
+  String get chatMessage => 'Write a message';
+
+  @override
+  String get chatSend => 'Send';
+
+  @override
+  String get chatAddImage => 'Send a photo';
+
+  @override
+  String get chatOlder => 'Show older messages';
+
+  @override
   String get configMissing =>
       'The app settings are incomplete. Add these values:';
 

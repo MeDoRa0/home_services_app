@@ -507,6 +507,236 @@ void main() {
     });
   });
 
+  const terms = {
+    'price_piasters': 50000,
+    'arrival_at': '2026-03-01T12:00:00+02:00',
+    'deposit_piasters': 10000,
+    'created_at': '2026-02-28T10:00:00+00:00',
+  };
+
+  group('offers', () {
+    test('parses the received ones', () async {
+      final supabase = await signedIn(
+        (_) => json([
+          {
+            ...terms,
+            'offer_id': 'o1',
+            'provider_id': 'p1',
+            'provider_name': 'كريم',
+            // PostgreSQL sends a whole number without a decimal point.
+            'rating': 4,
+            'reviews_count': 2,
+            'completed_count': 3,
+            'is_new': false,
+            'cancellation_fee_piasters': 5000,
+            'status': 'active',
+          },
+        ]),
+      );
+
+      final offer = (await SupabaseOfferRepository(
+        supabase.client,
+      ).getReceivedOffers('r1')).single;
+
+      expect(offer.id, 'o1');
+      expect(offer.providerId, 'p1');
+      expect(offer.providerName, 'كريم');
+      expect(offer.rating, 4.0);
+      expect(offer.reviewsCount, 2);
+      expect(offer.completedCount, 3);
+      expect(offer.isNew, isFalse);
+      expect(offer.terms.pricePiasters, 50000);
+      expect(offer.terms.arrivalAt, DateTime.utc(2026, 3, 1, 10));
+      expect(offer.terms.depositPiasters, 10000);
+      expect(offer.cancellationFeePiasters, 5000);
+      expect(offer.status, OfferStatus.active);
+    });
+
+    test('reads the ones of the signed-in provider', () async {
+      final supabase = await signedIn(
+        (_) => json([
+          {
+            ...terms,
+            'id': 'o1',
+            'request_id': 'r1',
+            'category_id': 'c1',
+            'area_id': 'a1',
+            'cancellation_fee_piasters': 0,
+            'status': 'closed',
+          },
+        ]),
+      );
+
+      final offer = (await SupabaseOfferRepository(
+        supabase.client,
+      ).getOwnOffers()).single;
+
+      expectQuery(supabase, 'offers', {
+        'select':
+            'id,request_id,category_id,area_id,price_piasters,arrival_at,'
+            'deposit_piasters,cancellation_fee_piasters,status,created_at',
+        'provider_id': 'eq.$userId',
+        'order': 'created_at.desc.nullslast,id.desc.nullslast',
+      });
+      expect(offer.id, 'o1');
+      expect(offer.requestId, 'r1');
+      expect(offer.categoryId, 'c1');
+      expect(offer.areaId, 'a1');
+      expect(offer.status, OfferStatus.closed);
+    });
+  });
+
+  group('negotiations', () {
+    const columns =
+        'id,request_id,offer_id,provider_id,customer_name,provider_name,'
+        'status,offers(cancellation_fee_piasters),'
+        'proposals(version,author_id,price_piasters,arrival_at,'
+        'deposit_piasters,created_at)';
+    const row = {
+      'id': 'n1',
+      'request_id': 'r1',
+      'offer_id': 'o1',
+      'provider_id': 'p1',
+      'customer_name': 'منى',
+      'provider_name': 'كريم',
+      'status': 'agreed',
+      'offers': {'cancellation_fee_piasters': 5000},
+      // In no particular order.
+      'proposals': [
+        {...terms, 'version': 2, 'author_id': userId},
+        {...terms, 'version': 1, 'author_id': 'p1'},
+      ],
+    };
+
+    test('reads one with its proposals in order', () async {
+      final supabase = await signedIn((_) => json([row]));
+
+      final negotiation = await SupabaseNegotiationRepository(supabase.client)
+          .getNegotiation('n1');
+
+      expectQuery(supabase, 'negotiations', {'select': columns, 'id': 'eq.n1'});
+      expect(negotiation.customerName, 'منى');
+      expect(negotiation.providerName, 'كريم');
+      expect(negotiation.status, NegotiationStatus.agreed);
+      expect(negotiation.isOpen, isTrue);
+      expect(negotiation.cancellationFeePiasters, 5000);
+      expect(
+        [for (final item in negotiation.proposals) (item.version, item.isMine)],
+        [(1, false), (2, true)],
+      );
+      expect(negotiation.latest.version, 2);
+      expect(negotiation.latest.terms.arrivalAt, DateTime.utc(2026, 3, 1, 10));
+    });
+
+    test('one that cannot be read is NOT_FOUND', () async {
+      final supabase = await signedIn((_) => json(<Object>[]));
+
+      await expectLater(
+        SupabaseNegotiationRepository(supabase.client).getNegotiation('n1'),
+        throwsA(isA<DataFailure>().having((e) => e.code, 'code', 'NOT_FOUND')),
+      );
+    });
+
+    test('finds the open one of a request, or none', () async {
+      final supabase = await signedIn((_) => json([row]));
+      final repository = SupabaseNegotiationRepository(supabase.client);
+
+      expect((await repository.getOpenForRequest('r1'))?.id, 'n1');
+      expectQuery(supabase, 'negotiations', {
+        'select': columns,
+        'status': 'in.("active","agreed")',
+        'request_id': 'eq.r1',
+      });
+
+      supabase.answer = (_) => json(<Object>[]);
+      expect(await repository.getOpenForRequest('r1'), isNull);
+    });
+
+    test('reads the open ones where the user is the provider', () async {
+      final supabase = await signedIn((_) => json([row]));
+
+      final negotiations = await SupabaseNegotiationRepository(supabase.client)
+          .getOpenAsProvider();
+
+      expectQuery(supabase, 'negotiations', {
+        'select': columns,
+        'status': 'in.("active","agreed")',
+        'provider_id': 'eq.$userId',
+        'order': 'created_at.desc.nullslast,id.desc.nullslast',
+      });
+      expect(negotiations.single.id, 'n1');
+    });
+  });
+
+  group('chat', () {
+    test('reads the last messages', () async {
+      final supabase = await signedIn(
+        (_) => json([
+          {
+            'id': 'm2',
+            'sender_id': userId,
+            'body': null,
+            'image_path': '$userId/one.jpg',
+            'created_at': '2026-03-01T12:01:00+02:00',
+          },
+          {
+            'id': 'm1',
+            'sender_id': 'p1',
+            'body': 'أهلًا',
+            'image_path': null,
+            'created_at': '2026-03-01T12:00:00+02:00',
+          },
+        ]),
+      );
+
+      final [last, first] = await SupabaseChatRepository(supabase.client)
+          .getMessages('n1', limit: 50);
+
+      expectQuery(supabase, 'chat_messages', {
+        'select': 'id,sender_id,body,image_path,created_at',
+        'negotiation_id': 'eq.n1',
+        'order': 'created_at.desc.nullslast,id.desc.nullslast',
+        'limit': '50',
+      });
+      expect(
+        (last.isMine, last.body, last.imagePath),
+        (true, null, '$userId/one.jpg'),
+      );
+      expect(
+        (first.isMine, first.body, first.imagePath),
+        (false, 'أهلًا', null),
+      );
+      expect(first.createdAt, DateTime.utc(2026, 3, 1, 10));
+    });
+
+    test('makes a link to an image', () async {
+      final supabase = await signedIn(
+        (_) => json({'signedURL': '/object/sign/chat-media/u/one.jpg?token=t'}),
+      );
+
+      expect(
+        await SupabaseChatRepository(supabase.client).getImageUrl('u/one.jpg'),
+        'https://example.supabase.co/storage/v1/object/sign/chat-media/'
+        'u/one.jpg?token=t',
+      );
+    });
+  });
+
+  test('parses the wallet', () async {
+    final supabase = await signedIn(
+      (_) => json({
+        'debt_piasters': 5000,
+        'limit_piasters': 5000,
+        'is_blocked': true,
+      }),
+    );
+
+    final wallet = await SupabaseWalletRepository(supabase.client).getWallet();
+
+    expect((wallet.debtPiasters, wallet.limitPiasters), (5000, 5000));
+    expect(wallet.isBlocked, isTrue);
+  });
+
   group('notifications', () {
     const firstPage = {
       'select': 'id,audience,type,data,read_at,created_at',

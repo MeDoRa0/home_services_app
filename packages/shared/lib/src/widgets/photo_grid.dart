@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:shared/shared.dart';
 
-import '../l10n/l10n.dart';
+import '../l10n/shared_localizations.dart';
+import '../theme/app_theme.dart';
+import 'app_card.dart';
+import 'loading_view.dart';
 
 /// Photos from the internet. Tapping one opens it on the whole screen.
 class PhotoGrid extends StatelessWidget {
@@ -14,17 +16,17 @@ class PhotoGrid extends StatelessWidget {
     return Wrap(
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.sm,
-      children: [for (final url in urls) _PhotoTile(url: url)],
+      children: [for (final url in urls) PhotoTile(url: url)],
     );
   }
 }
 
-class _PhotoTile extends StatelessWidget {
-  const _PhotoTile({required this.url});
-
-  static const _size = 96.0;
+/// A square photo that opens on the whole screen.
+class PhotoTile extends StatelessWidget {
+  const PhotoTile({super.key, required this.url, this.size = 96});
 
   final String url;
+  final double size;
 
   void _open(BuildContext context) => showDialog<void>(
     context: context,
@@ -38,19 +40,18 @@ class _PhotoTile extends StatelessWidget {
       // Otherwise a single photo takes the width of the whole row.
       container: true,
       button: true,
-      label: context.l10n.photoOpen,
+      label: SharedLocalizations.of(context).photoOpen,
       child: SizedBox.square(
-        dimension: _size,
+        dimension: size,
         child: AppCard(
           padding: EdgeInsetsDirectional.zero,
           onTap: () => _open(context),
           child: Image.network(
             url,
-            width: _size,
-            height: _size,
+            width: size,
+            height: size,
             fit: BoxFit.cover,
-            cacheWidth: (_size * MediaQuery.devicePixelRatioOf(context))
-                .round(),
+            cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
             errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined),
           ),
         ),
@@ -89,7 +90,7 @@ class _PhotoView extends StatelessWidget {
             child: IconButton.filledTonal(
               onPressed: () => Navigator.pop(context),
               icon: const Icon(Icons.close),
-              tooltip: context.l10n.photoClose,
+              tooltip: SharedLocalizations.of(context).photoClose,
             ),
           ),
         ],

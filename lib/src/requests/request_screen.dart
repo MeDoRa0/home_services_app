@@ -7,7 +7,6 @@ import '../addresses/addresses_screen.dart';
 import '../home/categories.dart';
 import '../l10n/l10n.dart';
 import '../widgets/async_view.dart';
-import '../widgets/photo_grid.dart';
 import '../widgets/refreshable_list.dart';
 import 'cancel_request_sheet.dart';
 import 'request_providers.dart';

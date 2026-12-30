@@ -113,6 +113,84 @@ abstract class SharedLocalizations {
   /// **'إعادة المحاولة'**
   String get retry;
 
+  /// No description provided for @photoOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الصورة'**
+  String get photoOpen;
+
+  /// No description provided for @photoClose.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق'**
+  String get photoClose;
+
+  /// No description provided for @priceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر'**
+  String get priceLabel;
+
+  /// No description provided for @arrivalLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد الوصول'**
+  String get arrivalLabel;
+
+  /// No description provided for @depositLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربون'**
+  String get depositLabel;
+
+  /// No description provided for @cancellationFeeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم المشوار'**
+  String get cancellationFeeLabel;
+
+  /// No description provided for @proposalMine.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقتراحك'**
+  String get proposalMine;
+
+  /// No description provided for @proposalFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقتراح {name}'**
+  String proposalFrom(String name);
+
+  /// No description provided for @chatEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ المحادثة برسالة أو صورة'**
+  String get chatEmpty;
+
+  /// No description provided for @chatMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رسالة'**
+  String get chatMessage;
+
+  /// No description provided for @chatSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال'**
+  String get chatSend;
+
+  /// No description provided for @chatAddImage.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال صورة'**
+  String get chatAddImage;
+
+  /// No description provided for @chatOlder.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الرسائل الأقدم'**
+  String get chatOlder;
+
   /// No description provided for @configMissing.
   ///
   /// In ar, this message translates to:

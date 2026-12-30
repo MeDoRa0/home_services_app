@@ -1,5 +1,4 @@
 import 'package:customer_app/src/l10n/customer_localizations.dart';
-import 'package:customer_app/src/widgets/photo_grid.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';

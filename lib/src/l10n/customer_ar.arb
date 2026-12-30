@@ -52,8 +52,6 @@
   "cancelReasonProblemSolved": "تم حل المشكلة",
   "cancelReasonFoundFaster": "وجدت فنيًا أسرع",
   "cancelReasonOther": "سبب آخر",
-  "photoOpen": "فتح الصورة",
-  "photoClose": "إغلاق",
   "directoryTitle": "تصفح الفنيين",
   "directoryEmpty": "لا يوجد فنيون هنا بعد",
   "directoryEmptyHint": "اطلب الخدمة الآن، وسيصل طلبك لأي فني مناسب ينضم قبل موعدك.",

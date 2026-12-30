@@ -69,7 +69,7 @@
 | `bookings` | `id, request_id, negotiation_id, category_id, area_id, customer_id, provider_id, customer_name, provider_name, price_piasters, appointment_at, deposit_piasters, cancellation_fee_piasters, payment_method, status, completion_requested_at, customer_said_done, cancelled_by, cancel_reason` | الطرفان |
 | `reviews` | `id, booking_id, provider_id, overall, quality, punctuality, professionalism, comment, reply, created_at` | الجميع |
 | `notifications` | `id, audience, type, data, read_at, created_at` | صاحبها |
-| `commission_entries` | `id, booking_id, kind, amount_piasters, created_at` | الفني صاحبها |
+| `commission_entries` | `id, provider_id, booking_id, kind, amount_piasters, created_at`، و`kind` هي `commission` (موجبة) أو `settlement` (سالبة) | الفني صاحبها |
 
 **الفني المسموح له بقراءة الطلب:** المؤهل حسب 5.2 في الخطة والطلب `open`، أو صاحب عرض `active` أو تفاوض أو حجز لم ينته. الفني الذي سبق أن ألغى حجزًا على الطلب ليس مؤهلًا له. بعد الإغلاق أو الإلغاء يفقد الفني الوصول للعنوان والصور، وتكفي بيانات `bookings` لعرض السجل.
 
@@ -104,7 +104,7 @@
 | `reschedule_request(p_request_id, p_window_start, p_window_end)` | بعد إلغاء الفني وقبل `renewal_deadline`، ثم تصبح `null`. ترجع `INVALID_TRANSITION` لطلب لم يلغه فني، و`REQUEST_NOT_OPEN` بعد المهلة |
 | `list_providers(p_category_id, p_area_id)` | تصفح، والترتيب يتغير يوميًا بتوقيت القاهرة وليس بالتقييم. `null` تعني الكل. ترجع صفوفًا: `provider_id, full_name, bio, categories, rating, reviews_count, completed_count, is_new` |
 | `get_provider_public(p_provider_id)` | نفس حقول `list_providers` مع `areas` و`portfolio` (قائمة `id, path`). للفني الموثق، ولصاحب الملف في أي حالة للمعاينة |
-| `list_offers(p_request_id)` | العروض مع اسم الفني وتقييمه و`is_new` |
+| `list_offers(p_request_id)` | العروض `active` و`accepted`، الأقدم أولًا. ترجع صفوفًا: `offer_id, provider_id, provider_name, rating, reviews_count, completed_count, is_new, price_piasters, arrival_at, deposit_piasters, cancellation_fee_piasters, status, created_at` |
 | `start_negotiation(p_offer_id)` | ترجع `negotiation_id`. شروط العرض تصبح الاقتراح رقم 1 باسم الفني |
 | `confirm_booking(p_negotiation_id, p_version, p_payment_method)` | ترجع `booking_id`. تكرار النداء يرجع نفس الحجز |
 | `issue_arrival_code(p_booking_id)` | ترجع `code` و`expires_at`، والحالة `on_the_way` فقط |
@@ -120,7 +120,7 @@
 | `add_portfolio_image(p_path)` | ترجع `id` الصورة. الملف يُرفع أولًا، والحد من `settings` |
 | `delete_portfolio_image(p_id)` | تحذف السطر فقط، ثم يحذف التطبيق الملف من Storage |
 | `list_available_requests()` | الطلبات المناسبة، الأحدث أولًا، و`PROVIDER_NOT_VERIFIED` لغير الموثق. ترجع صفوفًا: `request_id, customer_name, category_id, area_id, description, window_start, window_end, created_at, has_my_offer` |
-| `submit_offer(p_request_id, p_price_piasters, p_arrival_at, p_deposit_piasters, p_cancellation_fee_piasters)` | الموعد داخل فترة العميل وغير متعارض |
+| `submit_offer(p_request_id, p_price_piasters, p_arrival_at, p_deposit_piasters, p_cancellation_fee_piasters)` | ترجع `offer_id`. الموعد داخل فترة العميل وغير متعارض |
 | `withdraw_offer(p_offer_id)` | للعرض `active` دون تفاوض مفتوح |
 | `start_trip(p_booking_id)` | `confirmed` ← `on_the_way` |
 | `confirm_arrival(p_booking_id, p_code)` | ترجع `{ok, error}`، انظر الملاحظة |
@@ -128,7 +128,7 @@
 | `request_completion(p_booking_id)` | `in_progress` ← `awaiting_confirmation` |
 | `resume_work(p_booking_id)` | `awaiting_confirmation` ← `in_progress` |
 | `reply_review(p_review_id, p_body)` | رد واحد نهائي |
-| `get_wallet()` | `debt_piasters`, `limit_piasters`, `is_blocked` |
+| `get_wallet()` | `debt_piasters`, `limit_piasters`, `is_blocked`. للفني `verified` فقط |
 | `settle_debt_demo()` | سداد تجريبي يصفّر المديونية |
 
 **الإدارة**
@@ -153,6 +153,17 @@
 - `lat` و`lng` معًا أو `null` معًا.
 - 5 صور كحد أقصى للطلب، من مجلد المستخدم في `request-media`، ولا تُستخدم الصورة في طلبين.
 - نهاية الفترة بعد بدايتها وبعد الوقت الحالي. البداية قد تكون مرّت، مثل طلب «اليوم من 2 إلى 5» الساعة 3.
+
+**قيم العروض والتفاوض:**
+
+- السعر من 1 إلى 100000000 قرش. العربون ورسوم المشوار من 0 إلى السعر، و0 تعني لا يوجد، و`null` مرفوض. رسوم المشوار من العرض ولا تتغير في التفاوض، فلا يقل السعر المقترح عنها.
+- موعد الوصول في العرض والاقتراح في المستقبل، وداخل فترة العميل دون لحظة نهايتها، ويبعد `slot_buffer_minutes` على الأقل عن كل حجز للفني. القاعدة في `private.require_arrival` فقط، وتُفحص أيضًا عند القبول.
+- العرض يظل `active` أثناء التفاوض، ويصبح `accepted` عند تثبيت الحجز، و`closed` عند إلغاء الطلب أو حجزه مع غيره. عرض `active` واحد لكل فني على الطلب.
+- يستطيع أي طرف الاقتراح في أي وقت والتفاوض `active` أو `agreed`، حتى بعد اقتراحه هو. قبول اقتراح النفس يرجع `NOT_YOUR_TURN`.
+- تكرار `start_negotiation` لنفس العرض يرجع نفس التفاوض، وتكرار `accept_proposal` لنفس الإصدار لا يفعل شيئًا.
+- الرسالة نص أو صورة أو الاثنان. النص 1000 حرف كحد أقصى، والصورة من مجلد المستخدم في `chat-media` ولا تُرسل مرتين. إشعار `message_received` واحد غير مقروء لكل محادثة.
+- **المحادثة المفتوحة** معرّفة في `private.open_chat_ids()` فقط، ومنها تقرأ الرسائل والصور و`send_message`.
+- كل RPC تغيّر عرضًا أو تفاوضًا تقفل الطلب أولًا. `private.close_offers(p_request_id)` تنهي التفاوض المفتوح وتغلق العروض `active` وترسل `offer_closed`.
 
 **ملاحظة `confirm_arrival`:** الكود الخاطئ يجب أن يزيد عدد المحاولات. استخدام `raise exception` يلغي هذه الزيادة مع الـtransaction، لذلك ترجع الدالة `{"ok": false, "error": "CODE_INVALID"}` بدل رفع خطأ.
 
@@ -231,14 +242,14 @@
 ### F-05 العروض والتفاوض والمحادثة
 
 - الجداول والـRPC، وشاشة محادثة مشتركة في `shared` (نص وصور)، وبطاقة اقتراح قابلة لإعادة الاستخدام.
-- إكمال ما تركته F-04: قيمة `has_my_offer` (ثابتة الآن)، وإغلاق العروض والتفاوض في `cancel_request`، وإضافة أصحاب العروض والتفاوض إلى `private.provider_request_ids()`.
+- `get_wallet` وجدول `commission_entries` هنا لأن منع العرض وشاشة P-03 يحتاجان المديونية. الجدول دون foreign key على `bookings` وفارغ حتى F-07. `has_my_offer` (ثابتة الآن)، وإغلاق العروض والتفاوض في `cancel_request`، وإضافة أصحاب العروض والتفاوض إلى `private.provider_request_ids()`.
 
 **القبول:** تفاوض واحد مفتوح لكل طلب. لا يقبل الطرف اقتراحه. قبول إصدار قديم يرجع `TERMS_CHANGED`. الفني المدين بـ5000 قرش لا يرسل عرضًا.
 
 ### F-06 الحجز والتنفيذ
 
 - `confirm_booking` والـtime blocks وكل انتقالات القسم 5.1 وكود الوصول (5.3).
-- إضافة foreign key من `provider_time_blocks.booking_id` إلى `bookings`، وأصحاب الحجوزات غير المنتهية إلى `private.provider_request_ids()`.
+- إضافة foreign key من `provider_time_blocks.booking_id` و`commission_entries.booking_id` إلى `bookings`، وأصحاب الحجوزات غير المنتهية إلى `private.provider_request_ids()` و`private.open_chat_ids()`.
 - `confirm_booking` تقفل الطلب ثم التفاوض، وتتحقق من كل الشروط، ثم تغلق العروض الأخرى.
 
 **القبول:** كل انتقال غير مسموح يرجع `INVALID_TRANSITION`. حجزان متعارضان لنفس الفني ينجح أولهما فقط. الكود المنتهي أو المستخدم مرفوض، وبعد 5 محاولات يُلغى.
@@ -249,7 +260,7 @@
 - استبعاد الفني الذي ألغى حجزًا على الطلب من `private.request_matches`.
 - `customer_absent` متاح في `on_the_way` بعد 15 دقيقة من الموعد، ويحوّل الطلب إلى `cancelled`. قبلها يرجع `TOO_EARLY`.
 - `cron.schedule` في migration مستقلة تتخطاها اختبارات PGlite.
-- إكمال `rating` و`reviews_count` و`completed_count` و`is_new` في `list_providers` و`get_provider_public`، فهي قيم ثابتة منذ F-03.
+- إكمال `rating` و`reviews_count` و`completed_count` و`is_new` في `list_providers` و`get_provider_public` و`list_offers`، فهي قيم ثابتة الآن.
 
 **القبول:** سعر 50000 قرش ينتج عمولة 1000. عند مديونية 4999 يُسمح وعند 5000 يُمنع. رد `false` لا يغير موعد الإغلاق. الإلغاء أثناء الشغل متاح للعميل فقط ودون عمولة. إلغاء الفني يعيد الطلب `open` مع `renewal_deadline`، ولا يظهر له نفس الطلب مرة أخرى.
 

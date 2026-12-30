@@ -137,12 +137,6 @@ class CustomerLocalizationsEn extends CustomerLocalizations {
   String get cancelReasonOther => 'Another reason';
 
   @override
-  String get photoOpen => 'Open photo';
-
-  @override
-  String get photoClose => 'Close';
-
-  @override
   String get directoryTitle => 'Browse providers';
 
   @override

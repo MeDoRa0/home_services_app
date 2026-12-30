@@ -1,27 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
-/// Counts the moments when requests should be read again: a change on the
-/// server, a new connection, and the return of the app to the foreground.
-final _changesProvider = NotifierProvider.autoDispose<_Changes, int>(
-  _Changes.new,
+final _changesProvider = NotifierProvider.autoDispose<ChangeCounter, int>(
+  () => ChangeCounter(
+    (ref) => ref.watch(requestRepositoryProvider).ownRequestChanges,
+  ),
 );
-
-class _Changes extends Notifier<int> {
-  @override
-  int build() {
-    final subscription = ref
-        .watch(requestRepositoryProvider)
-        .ownRequestChanges
-        .listen((_) => state++);
-    final lifecycle = AppLifecycleListener(onResume: () => state++);
-    ref
-      ..onDispose(subscription.cancel)
-      ..onDispose(lifecycle.dispose);
-    return 0;
-  }
-}
 
 /// The customer's requests without the expired ones, newest first. The old
 /// list stays while it is read again.

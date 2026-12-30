@@ -1,35 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
 
+import '../data/change_counter.dart';
 import '../data/data_failure.dart';
 import 'app_notification.dart';
 import 'notification_repository.dart';
 
 const _pageSize = 20;
 
-/// Counts the moments when notifications should be read again: a change on the
-/// server, a new connection, and the return of the app to the foreground.
 final _changesProvider = NotifierProvider.autoDispose
-    .family<_Changes, int, NotificationAudience>(_Changes.new);
-
-class _Changes extends Notifier<int> {
-  _Changes(this._audience);
-
-  final NotificationAudience _audience;
-
-  @override
-  int build() {
-    final subscription = ref
-        .watch(notificationRepositoryProvider)
-        .changes(_audience)
-        .listen((_) => state++);
-    final lifecycle = AppLifecycleListener(onResume: () => state++);
-    ref
-      ..onDispose(subscription.cancel)
-      ..onDispose(lifecycle.dispose);
-    return 0;
-  }
-}
+    .family<ChangeCounter, int, NotificationAudience>(
+      (audience) => ChangeCounter(
+        (ref) => ref.watch(notificationRepositoryProvider).changes(audience),
+      ),
+    );
 
 /// For a badge. It has no value before the first answer.
 final unreadNotificationCountProvider = FutureProvider.autoDispose

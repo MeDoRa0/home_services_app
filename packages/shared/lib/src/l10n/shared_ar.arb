@@ -6,6 +6,24 @@
   },
   "loading": "جارٍ التحميل",
   "retry": "إعادة المحاولة",
+  "photoOpen": "فتح الصورة",
+  "photoClose": "إغلاق",
+  "priceLabel": "السعر",
+  "arrivalLabel": "موعد الوصول",
+  "depositLabel": "العربون",
+  "cancellationFeeLabel": "رسوم المشوار",
+  "proposalMine": "اقتراحك",
+  "proposalFrom": "اقتراح {name}",
+  "@proposalFrom": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "chatEmpty": "ابدأ المحادثة برسالة أو صورة",
+  "chatMessage": "اكتب رسالة",
+  "chatSend": "إرسال",
+  "chatAddImage": "إرسال صورة",
+  "chatOlder": "عرض الرسائل الأقدم",
   "configMissing": "إعدادات التطبيق ناقصة. أضف القيم التالية:",
   "price": "{amount} ج.م",
   "@price": {

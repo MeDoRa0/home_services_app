@@ -40,8 +40,6 @@
   "cancelReasonProblemSolved": "The problem is solved",
   "cancelReasonFoundFaster": "I found someone faster",
   "cancelReasonOther": "Another reason",
-  "photoOpen": "Open photo",
-  "photoClose": "Close",
   "directoryTitle": "Browse providers",
   "directoryEmpty": "No providers here yet",
   "directoryEmptyHint": "Request the service now, and any suitable provider who joins before your time will see it.",
