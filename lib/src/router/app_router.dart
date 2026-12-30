@@ -19,6 +19,7 @@ import '../notifications/notifications_screen.dart';
 import '../requests/new_request_screen.dart';
 import '../requests/request_screen.dart';
 import '../requests/requests_screen.dart';
+import '../reviews/review_screen.dart';
 import 'app_shell.dart';
 
 abstract final class AppRoutes {
@@ -63,6 +64,8 @@ abstract final class AppRoutes {
   static String booking(String id) => '/booking/$id';
 
   static String arrivalCode(String bookingId) => '/booking/$bookingId/code';
+
+  static String review(String bookingId) => '/booking/$bookingId/review';
 }
 
 /// Lives as long as one signed-in session, so every login starts at home.
@@ -151,6 +154,11 @@ final appRouterProvider = Provider.autoDispose<GoRouter>((ref) {
         path: AppRoutes.arrivalCode(':id'),
         builder: (_, state) =>
             ArrivalCodeScreen(bookingId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.review(':id'),
+        builder: (_, state) =>
+            ReviewScreen(bookingId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.editName,

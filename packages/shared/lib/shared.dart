@@ -47,6 +47,7 @@ export 'src/utils/cairo_time.dart';
 export 'src/utils/digits.dart';
 export 'src/utils/error_message.dart';
 export 'src/utils/money.dart';
+export 'src/utils/text_direction.dart';
 export 'src/wallet/wallet.dart';
 export 'src/wallet/wallet_repository.dart';
 export 'src/widgets/app_button.dart';

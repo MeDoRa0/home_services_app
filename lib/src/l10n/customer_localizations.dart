@@ -1219,6 +1219,102 @@ abstract class CustomerLocalizations {
   /// In ar, this message translates to:
   /// **'تم تغيير الموعد، وعاد طلبك للفنيين.'**
   String get newTimeSent;
+
+  /// No description provided for @providerReviewsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقييمات'**
+  String get providerReviewsTitle;
+
+  /// No description provided for @reviewPrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف كانت الخدمة؟ تقييمك يساعد العملاء الآخرين على الاختيار.'**
+  String get reviewPrompt;
+
+  /// No description provided for @reviewWrite.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقييم الفني'**
+  String get reviewWrite;
+
+  /// No description provided for @reviewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقييم الخدمة'**
+  String get reviewTitle;
+
+  /// No description provided for @reviewHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر من نجمة إلى 5 نجوم لكل عنصر.'**
+  String get reviewHint;
+
+  /// No description provided for @reviewOverall.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقييم العام'**
+  String get reviewOverall;
+
+  /// No description provided for @reviewQuality.
+  ///
+  /// In ar, this message translates to:
+  /// **'جودة الشغل'**
+  String get reviewQuality;
+
+  /// No description provided for @reviewPunctuality.
+  ///
+  /// In ar, this message translates to:
+  /// **'الالتزام بالموعد'**
+  String get reviewPunctuality;
+
+  /// No description provided for @reviewProfessionalism.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسلوب التعامل'**
+  String get reviewProfessionalism;
+
+  /// No description provided for @reviewStars.
+  ///
+  /// In ar, this message translates to:
+  /// **'{label}: {stars}/5'**
+  String reviewStars(String label, int stars);
+
+  /// No description provided for @reviewComment.
+  ///
+  /// In ar, this message translates to:
+  /// **'التعليق (اختياري)'**
+  String get reviewComment;
+
+  /// No description provided for @reviewFinal.
+  ///
+  /// In ar, this message translates to:
+  /// **'يظهر تقييمك لكل المستخدمين دون اسمك، ولا يمكن تعديله بعد الإرسال.'**
+  String get reviewFinal;
+
+  /// No description provided for @reviewSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال التقييم'**
+  String get reviewSend;
+
+  /// No description provided for @reviewSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكرًا، تم إرسال تقييمك.'**
+  String get reviewSent;
+
+  /// No description provided for @reviewOwn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقييمك'**
+  String get reviewOwn;
+
+  /// No description provided for @reviewReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'رد الفني'**
+  String get reviewReply;
 }
 
 class _CustomerLocalizationsDelegate

@@ -652,4 +652,56 @@ class CustomerLocalizationsEn extends CustomerLocalizations {
   @override
   String get newTimeSent =>
       'The time was changed, and providers can see your request again.';
+
+  @override
+  String get providerReviewsTitle => 'Reviews';
+
+  @override
+  String get reviewPrompt =>
+      'How was the service? Your review helps other customers choose.';
+
+  @override
+  String get reviewWrite => 'Rate the provider';
+
+  @override
+  String get reviewTitle => 'Rate the service';
+
+  @override
+  String get reviewHint => 'Choose from 1 to 5 stars for every item.';
+
+  @override
+  String get reviewOverall => 'Overall';
+
+  @override
+  String get reviewQuality => 'Quality of work';
+
+  @override
+  String get reviewPunctuality => 'Punctuality';
+
+  @override
+  String get reviewProfessionalism => 'Professionalism';
+
+  @override
+  String reviewStars(String label, int stars) {
+    return '$label: $stars/5';
+  }
+
+  @override
+  String get reviewComment => 'Comment (optional)';
+
+  @override
+  String get reviewFinal =>
+      'Everyone can see your review without your name, and you cannot change it after you send it.';
+
+  @override
+  String get reviewSend => 'Send review';
+
+  @override
+  String get reviewSent => 'Thank you, your review was sent.';
+
+  @override
+  String get reviewOwn => 'Your review';
+
+  @override
+  String get reviewReply => 'The provider\'s reply';
 }

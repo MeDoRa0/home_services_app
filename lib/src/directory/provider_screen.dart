@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
 import '../l10n/l10n.dart';
+import '../reviews/review_card.dart';
 import '../widgets/async_view.dart';
 import 'directory_providers.dart';
 import 'provider_reputation.dart';
@@ -83,6 +84,10 @@ class _ProviderBody extends ConsumerWidget {
                       directory.imageUrl(image),
                   ],
                 ),
+        ),
+        section(
+          l10n.providerReviewsTitle,
+          ProviderReviews(providerId: details.id),
         ),
       ],
     );

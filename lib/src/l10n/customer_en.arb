@@ -186,5 +186,21 @@
   "newTimeTitle": "Choose a new time",
   "newTimeHint": "The provider cancelled, and the period you chose is over. Choose a new time before {deadline} to show your request to providers again.",
   "newTimeSend": "Confirm time",
-  "newTimeSent": "The time was changed, and providers can see your request again."
+  "newTimeSent": "The time was changed, and providers can see your request again.",
+  "providerReviewsTitle": "Reviews",
+  "reviewPrompt": "How was the service? Your review helps other customers choose.",
+  "reviewWrite": "Rate the provider",
+  "reviewTitle": "Rate the service",
+  "reviewHint": "Choose from 1 to 5 stars for every item.",
+  "reviewOverall": "Overall",
+  "reviewQuality": "Quality of work",
+  "reviewPunctuality": "Punctuality",
+  "reviewProfessionalism": "Professionalism",
+  "reviewStars": "{label}: {stars}/5",
+  "reviewComment": "Comment (optional)",
+  "reviewFinal": "Everyone can see your review without your name, and you cannot change it after you send it.",
+  "reviewSend": "Send review",
+  "reviewSent": "Thank you, your review was sent.",
+  "reviewOwn": "Your review",
+  "reviewReply": "The provider's reply"
 }

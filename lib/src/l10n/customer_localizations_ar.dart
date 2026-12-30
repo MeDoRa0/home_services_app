@@ -649,4 +649,56 @@ class CustomerLocalizationsAr extends CustomerLocalizations {
 
   @override
   String get newTimeSent => 'تم تغيير الموعد، وعاد طلبك للفنيين.';
+
+  @override
+  String get providerReviewsTitle => 'التقييمات';
+
+  @override
+  String get reviewPrompt =>
+      'كيف كانت الخدمة؟ تقييمك يساعد العملاء الآخرين على الاختيار.';
+
+  @override
+  String get reviewWrite => 'تقييم الفني';
+
+  @override
+  String get reviewTitle => 'تقييم الخدمة';
+
+  @override
+  String get reviewHint => 'اختر من نجمة إلى 5 نجوم لكل عنصر.';
+
+  @override
+  String get reviewOverall => 'التقييم العام';
+
+  @override
+  String get reviewQuality => 'جودة الشغل';
+
+  @override
+  String get reviewPunctuality => 'الالتزام بالموعد';
+
+  @override
+  String get reviewProfessionalism => 'أسلوب التعامل';
+
+  @override
+  String reviewStars(String label, int stars) {
+    return '$label: $stars/5';
+  }
+
+  @override
+  String get reviewComment => 'التعليق (اختياري)';
+
+  @override
+  String get reviewFinal =>
+      'يظهر تقييمك لكل المستخدمين دون اسمك، ولا يمكن تعديله بعد الإرسال.';
+
+  @override
+  String get reviewSend => 'إرسال التقييم';
+
+  @override
+  String get reviewSent => 'شكرًا، تم إرسال تقييمك.';
+
+  @override
+  String get reviewOwn => 'تقييمك';
+
+  @override
+  String get reviewReply => 'رد الفني';
 }

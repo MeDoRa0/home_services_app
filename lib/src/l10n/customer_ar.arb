@@ -298,5 +298,27 @@
     }
   },
   "newTimeSend": "تأكيد الموعد",
-  "newTimeSent": "تم تغيير الموعد، وعاد طلبك للفنيين."
+  "newTimeSent": "تم تغيير الموعد، وعاد طلبك للفنيين.",
+  "providerReviewsTitle": "التقييمات",
+  "reviewPrompt": "كيف كانت الخدمة؟ تقييمك يساعد العملاء الآخرين على الاختيار.",
+  "reviewWrite": "تقييم الفني",
+  "reviewTitle": "تقييم الخدمة",
+  "reviewHint": "اختر من نجمة إلى 5 نجوم لكل عنصر.",
+  "reviewOverall": "التقييم العام",
+  "reviewQuality": "جودة الشغل",
+  "reviewPunctuality": "الالتزام بالموعد",
+  "reviewProfessionalism": "أسلوب التعامل",
+  "reviewStars": "{label}: {stars}/5",
+  "@reviewStars": {
+    "placeholders": {
+      "label": { "type": "String" },
+      "stars": { "type": "int" }
+    }
+  },
+  "reviewComment": "التعليق (اختياري)",
+  "reviewFinal": "يظهر تقييمك لكل المستخدمين دون اسمك، ولا يمكن تعديله بعد الإرسال.",
+  "reviewSend": "إرسال التقييم",
+  "reviewSent": "شكرًا، تم إرسال تقييمك.",
+  "reviewOwn": "تقييمك",
+  "reviewReply": "رد الفني"
 }

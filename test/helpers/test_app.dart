@@ -80,6 +80,7 @@ class TestApp {
   final offers = FakeOfferRepository();
   FakeNegotiationRepository negotiations = FakeNegotiationRepository();
   final bookings = FakeBookingRepository();
+  final reviews = FakeReviewRepository();
   final chat = FakeChatRepository();
   final notifications = FakeNotificationRepository();
   final photos = FakePhotoPicker();
@@ -103,6 +104,7 @@ class TestApp {
         offerRepositoryProvider.overrideWithValue(offers),
         negotiationRepositoryProvider.overrideWithValue(negotiations),
         bookingRepositoryProvider.overrideWithValue(bookings),
+        reviewRepositoryProvider.overrideWithValue(reviews),
         chatRepositoryProvider.overrideWithValue(chat),
         notificationRepositoryProvider.overrideWithValue(notifications),
         photoPickerProvider.overrideWithValue(photos),

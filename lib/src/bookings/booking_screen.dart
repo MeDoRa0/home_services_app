@@ -5,6 +5,8 @@ import 'package:shared/shared.dart';
 
 import '../l10n/l10n.dart';
 import '../requests/cancel_sheet.dart';
+import '../reviews/booking_review.dart';
+import '../reviews/review_providers.dart';
 import '../router/app_router.dart';
 import '../widgets/async_view.dart';
 import '../widgets/refreshable_list.dart';
@@ -74,7 +76,10 @@ class _BookingBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     return RefreshableList(
-      onRefresh: () => ref.refresh(bookingProvider(booking.id).future),
+      onRefresh: () {
+        ref.invalidate(bookingReviewProvider(booking.id));
+        return ref.refresh(bookingProvider(booking.id).future);
+      },
       children: [
         _ProviderTile(booking: booking),
         const SizedBox(height: AppSpacing.lg),
@@ -85,6 +90,10 @@ class _BookingBody extends ConsumerWidget {
           ],
           BookingStatus.awaitingConfirmation => [
             CompletionQuestion(booking: booking),
+            const SizedBox(height: AppSpacing.lg),
+          ],
+          BookingStatus.completed => [
+            BookingReview(bookingId: booking.id),
             const SizedBox(height: AppSpacing.lg),
           ],
           _ => const [],
