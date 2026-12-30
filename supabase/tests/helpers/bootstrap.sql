@@ -17,9 +17,10 @@ alter default privileges in schema public grant all on sequences to anon, authen
 create publication supabase_realtime;
 
 create table auth.users (
-  id    uuid primary key default gen_random_uuid(),
-  email text unique,
-  phone text unique
+  id                uuid primary key default gen_random_uuid(),
+  email             text unique,
+  phone             text unique,
+  raw_app_meta_data jsonb
 );
 
 create function auth.uid() returns uuid

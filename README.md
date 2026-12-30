@@ -10,6 +10,7 @@ Home-services portfolio project: two Flutter apps, a React admin panel, and a Su
 | `packages/shared` | Dart code shared by both Flutter apps. The provider app reads it by relative path, so keep the two folders side by side |
 | `supabase/migrations` | Database migrations |
 | `supabase/tests` | Database tests on PGlite, no Docker needed |
+| `scripts` | Creates the demo accounts and their data |
 
 The repository root is the customer app. It forms one Dart pub workspace with `packages/shared`, with a single `pubspec.lock` at the root. The database tooling has its own npm lockfile.
 
@@ -32,6 +33,19 @@ Copy `env.example.json` to `env.json` in the repository root and fill in the val
 flutter pub get
 flutter run --dart-define-from-file=env.json
 ```
+
+## Demo data
+
+Copy `.env.example` to `.env` and fill in the values. `.env` is ignored by Git, and it is the only place for the secret key. The two phones are the same as in `env.json`, and the email and password are for the demo account of the admin panel.
+
+```bash
+npm ci
+npm run seed
+```
+
+The script creates the demo accounts, uploads their images, and calls `reset_demo_data()`. Running it again repeats nothing. It cannot give the admin account its role, so the first time it prints a statement for the SQL editor.
+
+Anyone can use the demo accounts, so a daily job calls `reset_demo_data()` too. It deletes everything that belongs to them and adds the original data again, with times relative to that moment.
 
 ## Checks
 

@@ -224,6 +224,16 @@
 
 مفعّل على: `notifications`, `service_requests`, `offers`, `negotiations`, `proposals`, `chat_messages`, `bookings`. التطبيق يعيد القراءة أيضًا عند فتحه وعند عودة الاتصال.
 
+### 2.9 بيانات العرض
+
+- `npm run seed` ينشئ الحسابات ويرفع الصور ثم يستدعي `reset_demo_data()`. الدالة لـ`service_role` والمهمة اليومية فقط (1:00 UTC)، ولا يستدعيها أي تطبيق.
+- الحساب التجريبي معرّف بـ`demo_role` في `app_metadata`: `customer_1` و`customer_2`، و`provider_1` إلى `provider_5`، و`admin`. الدخول المتاح للجميع هو `customer_1` و`provider_1` فقط، وحساب المسؤول بكلمة مروره.
+- الضبط يحذف كل بيانات هذه الحسابات ويعيدها، ولا يلمس الحسابات الأخرى ولا `is_admin`.
+- `provider_4` جديد دون تقييمات، و`provider_5` حالته `pending`. مديونية `provider_1` ‏3300 قرش.
+- بين `customer_1` و`provider_1` تفاوض آخر اقتراح فيه من الفني، وحجز `on_the_way` لتجربة كود الوصول. ولـ`customer_1` حجز `completed` دون تقييم.
+- الحجز `awaiting_confirmation` يُغلق وحده بعد ساعة من الضبط، مثل أي حجز، ثم يمكن تقييمه.
+- الصور مرفوعة بمسار ثابت (`private.demo_image`). صورة أعمال يحذفها زائر تعود بـ`npm run seed` وليس بالضبط اليومي.
+
 ## 3. المهام
 
 ### F-01 هيكل المستودع

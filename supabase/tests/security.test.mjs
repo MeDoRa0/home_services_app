@@ -7,6 +7,9 @@ import { createDatabase, runAs } from './helpers/database.mjs';
 /** Direct writes allowed for signed-in users, as 'table PRIVILEGE'. Everything else uses an RPC. */
 const allowedWrites = ['addresses INSERT', 'addresses UPDATE', 'addresses DELETE'];
 
+/** Public functions that signed-in users cannot execute. */
+const serviceFunctions = ['reset_demo_data'];
+
 const projectSchemas = `
   n.nspname not in ('information_schema', 'extensions', 'auth', 'storage')
   and n.nspname !~ '^pg_'`;
@@ -164,13 +167,25 @@ test('every RPC refuses anon', async () => {
 });
 
 test('every RPC checks for a user id before its input', async () => {
-  for (const { name, sql } of await publicFunctionCalls()) {
+  const calls = (await publicFunctionCalls()).filter(({ name }) => !serviceFunctions.includes(name));
+  for (const { name, sql } of calls) {
     await assert.rejects(
       asUser(db, null, (tx) => tx.query(sql)),
       { message: 'NOT_AUTHENTICATED' },
       name,
     );
   }
+});
+
+test('signed-in users cannot execute the service functions', async () => {
+  const denied = await names(
+    db,
+    `select p.proname as name from pg_proc p
+     where p.pronamespace = 'public'::regnamespace
+       and not has_function_privilege('authenticated', p.oid, 'EXECUTE')
+     order by 1`,
+  );
+  assert.deepEqual(denied, serviceFunctions);
 });
 
 test('every admin RPC refuses a normal user before its input', async () => {

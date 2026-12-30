@@ -60,7 +60,7 @@ home_services_app/
   supabase/
     migrations/
     tests/           # *.test.mjs على PGlite
-    seed.sql         # بيانات العرض
+  scripts/           # بيانات العرض: npm run seed
   docs/
   tasks/             # ملفات مهام الـAgents
 home_services_provider_app/   # Flutter، مجلد مستقل بجانب الأول ويقرأ packages/shared منه
