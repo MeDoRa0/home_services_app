@@ -739,6 +739,264 @@ abstract class CustomerLocalizations {
   /// In ar, this message translates to:
   /// **'تم إرسال طلبك.'**
   String get requestSent;
+
+  /// No description provided for @backToRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة إلى الطلب'**
+  String get backToRequest;
+
+  /// No description provided for @offersTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العروض'**
+  String get offersTitle;
+
+  /// No description provided for @offersOldest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقدم'**
+  String get offersOldest;
+
+  /// No description provided for @offersCheapest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقل سعرًا'**
+  String get offersCheapest;
+
+  /// No description provided for @offersEarliest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقرب موعدًا'**
+  String get offersEarliest;
+
+  /// No description provided for @offerAccept.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبول العرض'**
+  String get offerAccept;
+
+  /// No description provided for @offerNegotiate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاوض'**
+  String get offerNegotiate;
+
+  /// No description provided for @negotiationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفاوض'**
+  String get negotiationTitle;
+
+  /// No description provided for @negotiationTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروط'**
+  String get negotiationTerms;
+
+  /// No description provided for @negotiationChat.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحادثة'**
+  String get negotiationChat;
+
+  /// No description provided for @negotiationOpenWith.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتفاوض الآن مع {name}'**
+  String negotiationOpenWith(String name);
+
+  /// No description provided for @negotiationAgreedWith.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتفقت مع {name}'**
+  String negotiationAgreedWith(String name);
+
+  /// No description provided for @negotiationOpenHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'لاختيار عرض آخر، أنهِ هذا التفاوض أولًا.'**
+  String get negotiationOpenHint;
+
+  /// No description provided for @negotiationOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح التفاوض'**
+  String get negotiationOpen;
+
+  /// No description provided for @negotiationFee.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم المشوار: {amount}. لا تتغير في التفاوض.'**
+  String negotiationFee(String amount);
+
+  /// No description provided for @negotiationWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'في انتظار رد {name}.'**
+  String negotiationWaiting(String name);
+
+  /// No description provided for @negotiationEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء التفاوض'**
+  String get negotiationEnd;
+
+  /// No description provided for @negotiationEndQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء التفاوض؟'**
+  String get negotiationEndQuestion;
+
+  /// No description provided for @negotiationEndHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُغلق المحادثة، ويمكنك بعدها اختيار أي عرض متاح.'**
+  String get negotiationEndHint;
+
+  /// No description provided for @negotiationEndConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء'**
+  String get negotiationEndConfirm;
+
+  /// No description provided for @negotiationEnded.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى التفاوض'**
+  String get negotiationEnded;
+
+  /// No description provided for @negotiationEndedHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك متابعة العروض المتاحة من صفحة الطلب.'**
+  String get negotiationEndedHint;
+
+  /// No description provided for @proposalAccept.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبول الاقتراح'**
+  String get proposalAccept;
+
+  /// No description provided for @proposeOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقتراح شروط أخرى'**
+  String get proposeOther;
+
+  /// No description provided for @proposePrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر بالجنيه'**
+  String get proposePrice;
+
+  /// No description provided for @proposePriceInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب سعرًا صحيحًا، مثل 450.'**
+  String get proposePriceInvalid;
+
+  /// No description provided for @proposePriceBelowFee.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر لا يقل عن رسوم المشوار ({amount}).'**
+  String proposePriceBelowFee(String amount);
+
+  /// No description provided for @proposeDeposit.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربون بالجنيه (اختياري)'**
+  String get proposeDeposit;
+
+  /// No description provided for @proposeDepositInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب عربونًا صحيحًا، أو اتركه فارغًا.'**
+  String get proposeDepositInvalid;
+
+  /// No description provided for @proposeDepositAbovePrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربون لا يزيد عن السعر.'**
+  String get proposeDepositAbovePrice;
+
+  /// No description provided for @proposeArrivalRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر موعد الوصول.'**
+  String get proposeArrivalRequired;
+
+  /// No description provided for @proposeNoTimes.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت الفترة التي اخترتها لوصول الفني، ولا يوجد موعد متاح فيها.'**
+  String get proposeNoTimes;
+
+  /// No description provided for @proposeSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الاقتراح'**
+  String get proposeSend;
+
+  /// No description provided for @bookingContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة تأكيد الحجز'**
+  String get bookingContinue;
+
+  /// No description provided for @bookingConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة الحجز'**
+  String get bookingConfirmTitle;
+
+  /// No description provided for @bookingConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الحجز'**
+  String get bookingConfirm;
+
+  /// No description provided for @bookingConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تأكيد الحجز'**
+  String get bookingConfirmed;
+
+  /// No description provided for @bookingTermsChanged.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيّرت الشروط. راجع الشروط الجديدة قبل التأكيد.'**
+  String get bookingTermsChanged;
+
+  /// No description provided for @bookingDepositNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربون يُدفع للفني مباشرة. التطبيق لا يحتفظ به ولا يضمن رده.'**
+  String get bookingDepositNote;
+
+  /// No description provided for @bookingPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'وسيلة الدفع'**
+  String get bookingPayment;
+
+  /// No description provided for @paymentCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'كاش'**
+  String get paymentCash;
+
+  /// No description provided for @paymentInstapay.
+  ///
+  /// In ar, this message translates to:
+  /// **'InstaPay'**
+  String get paymentInstapay;
+
+  /// No description provided for @bookingFeeAgreement.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوافق على دفع رسوم المشوار ({amount}) إذا ألغيت بعد وصول الفني.'**
+  String bookingFeeAgreement(String amount);
 }
 
 class _CustomerLocalizationsDelegate

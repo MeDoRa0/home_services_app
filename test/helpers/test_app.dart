@@ -77,6 +77,10 @@ class TestApp {
   final addresses = FakeAddressRepository();
   final requests = FakeRequestRepository();
   final directory = FakeProviderDirectoryRepository();
+  final offers = FakeOfferRepository();
+  FakeNegotiationRepository negotiations = FakeNegotiationRepository();
+  final bookings = FakeBookingRepository();
+  final chat = FakeChatRepository();
   final notifications = FakeNotificationRepository();
   final photos = FakePhotoPicker();
 
@@ -96,6 +100,10 @@ class TestApp {
         addressRepositoryProvider.overrideWithValue(addresses),
         requestRepositoryProvider.overrideWithValue(requests),
         providerDirectoryRepositoryProvider.overrideWithValue(directory),
+        offerRepositoryProvider.overrideWithValue(offers),
+        negotiationRepositoryProvider.overrideWithValue(negotiations),
+        bookingRepositoryProvider.overrideWithValue(bookings),
+        chatRepositoryProvider.overrideWithValue(chat),
         notificationRepositoryProvider.overrideWithValue(notifications),
         photoPickerProvider.overrideWithValue(photos),
         clockProvider.overrideWithValue(() => now),

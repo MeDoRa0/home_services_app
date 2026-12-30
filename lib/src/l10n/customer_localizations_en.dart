@@ -368,4 +368,153 @@ class CustomerLocalizationsEn extends CustomerLocalizations {
 
   @override
   String get requestSent => 'Your request was sent.';
+
+  @override
+  String get backToRequest => 'Back to the request';
+
+  @override
+  String get offersTitle => 'Offers';
+
+  @override
+  String get offersOldest => 'Oldest';
+
+  @override
+  String get offersCheapest => 'Lowest price';
+
+  @override
+  String get offersEarliest => 'Earliest arrival';
+
+  @override
+  String get offerAccept => 'Accept offer';
+
+  @override
+  String get offerNegotiate => 'Negotiate';
+
+  @override
+  String get negotiationTitle => 'Negotiation';
+
+  @override
+  String get negotiationTerms => 'Terms';
+
+  @override
+  String get negotiationChat => 'Chat';
+
+  @override
+  String negotiationOpenWith(String name) {
+    return 'You are negotiating with $name';
+  }
+
+  @override
+  String negotiationAgreedWith(String name) {
+    return 'You agreed with $name';
+  }
+
+  @override
+  String get negotiationOpenHint =>
+      'To choose another offer, end this negotiation first.';
+
+  @override
+  String get negotiationOpen => 'Open the negotiation';
+
+  @override
+  String negotiationFee(String amount) {
+    return 'Call-out fee: $amount. It is not negotiable.';
+  }
+
+  @override
+  String negotiationWaiting(String name) {
+    return 'Waiting for $name to reply.';
+  }
+
+  @override
+  String get negotiationEnd => 'End negotiation';
+
+  @override
+  String get negotiationEndQuestion => 'End the negotiation?';
+
+  @override
+  String get negotiationEndHint =>
+      'The chat will close, and you can then choose any available offer.';
+
+  @override
+  String get negotiationEndConfirm => 'End';
+
+  @override
+  String get negotiationEnded => 'The negotiation has ended';
+
+  @override
+  String get negotiationEndedHint =>
+      'You can see the available offers on the request page.';
+
+  @override
+  String get proposalAccept => 'Accept proposal';
+
+  @override
+  String get proposeOther => 'Propose other terms';
+
+  @override
+  String get proposePrice => 'Price in pounds';
+
+  @override
+  String get proposePriceInvalid => 'Enter a valid price, such as 450.';
+
+  @override
+  String proposePriceBelowFee(String amount) {
+    return 'The price cannot be less than the call-out fee ($amount).';
+  }
+
+  @override
+  String get proposeDeposit => 'Deposit in pounds (optional)';
+
+  @override
+  String get proposeDepositInvalid =>
+      'Enter a valid deposit, or leave it empty.';
+
+  @override
+  String get proposeDepositAbovePrice =>
+      'The deposit cannot be more than the price.';
+
+  @override
+  String get proposeArrivalRequired => 'Choose the arrival time.';
+
+  @override
+  String get proposeNoTimes =>
+      'The period you chose for the arrival is over, so it has no times left.';
+
+  @override
+  String get proposeSend => 'Send proposal';
+
+  @override
+  String get bookingContinue => 'Continue to confirm';
+
+  @override
+  String get bookingConfirmTitle => 'Review the booking';
+
+  @override
+  String get bookingConfirm => 'Confirm booking';
+
+  @override
+  String get bookingConfirmed => 'The booking is confirmed';
+
+  @override
+  String get bookingTermsChanged =>
+      'The terms have changed. Review the new ones before you confirm.';
+
+  @override
+  String get bookingDepositNote =>
+      'The deposit is paid directly to the provider. The app does not hold it or guarantee its return.';
+
+  @override
+  String get bookingPayment => 'Payment method';
+
+  @override
+  String get paymentCash => 'Cash';
+
+  @override
+  String get paymentInstapay => 'InstaPay';
+
+  @override
+  String bookingFeeAgreement(String amount) {
+    return 'I agree to pay the call-out fee ($amount) if I cancel after the provider arrives.';
+  }
 }

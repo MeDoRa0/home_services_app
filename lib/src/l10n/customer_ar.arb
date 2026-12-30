@@ -153,5 +153,78 @@
   "requestWindowOver": "موعد الوصول فات. اختر موعدًا آخر.",
   "requestIncomplete": "أكمل البيانات المطلوبة أولًا.",
   "requestSend": "إرسال الطلب",
-  "requestSent": "تم إرسال طلبك."
+  "requestSent": "تم إرسال طلبك.",
+  "backToRequest": "العودة إلى الطلب",
+  "offersTitle": "العروض",
+  "offersOldest": "الأقدم",
+  "offersCheapest": "الأقل سعرًا",
+  "offersEarliest": "الأقرب موعدًا",
+  "offerAccept": "قبول العرض",
+  "offerNegotiate": "تفاوض",
+  "negotiationTitle": "التفاوض",
+  "negotiationTerms": "الشروط",
+  "negotiationChat": "المحادثة",
+  "negotiationOpenWith": "تتفاوض الآن مع {name}",
+  "@negotiationOpenWith": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "negotiationAgreedWith": "اتفقت مع {name}",
+  "@negotiationAgreedWith": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "negotiationOpenHint": "لاختيار عرض آخر، أنهِ هذا التفاوض أولًا.",
+  "negotiationOpen": "فتح التفاوض",
+  "negotiationFee": "رسوم المشوار: {amount}. لا تتغير في التفاوض.",
+  "@negotiationFee": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "negotiationWaiting": "في انتظار رد {name}.",
+  "@negotiationWaiting": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "negotiationEnd": "إنهاء التفاوض",
+  "negotiationEndQuestion": "إنهاء التفاوض؟",
+  "negotiationEndHint": "ستُغلق المحادثة، ويمكنك بعدها اختيار أي عرض متاح.",
+  "negotiationEndConfirm": "إنهاء",
+  "negotiationEnded": "انتهى التفاوض",
+  "negotiationEndedHint": "يمكنك متابعة العروض المتاحة من صفحة الطلب.",
+  "proposalAccept": "قبول الاقتراح",
+  "proposeOther": "اقتراح شروط أخرى",
+  "proposePrice": "السعر بالجنيه",
+  "proposePriceInvalid": "اكتب سعرًا صحيحًا، مثل 450.",
+  "proposePriceBelowFee": "السعر لا يقل عن رسوم المشوار ({amount}).",
+  "@proposePriceBelowFee": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "proposeDeposit": "العربون بالجنيه (اختياري)",
+  "proposeDepositInvalid": "اكتب عربونًا صحيحًا، أو اتركه فارغًا.",
+  "proposeDepositAbovePrice": "العربون لا يزيد عن السعر.",
+  "proposeArrivalRequired": "اختر موعد الوصول.",
+  "proposeNoTimes": "انتهت الفترة التي اخترتها لوصول الفني، ولا يوجد موعد متاح فيها.",
+  "proposeSend": "إرسال الاقتراح",
+  "bookingContinue": "متابعة تأكيد الحجز",
+  "bookingConfirmTitle": "مراجعة الحجز",
+  "bookingConfirm": "تأكيد الحجز",
+  "bookingConfirmed": "تم تأكيد الحجز",
+  "bookingTermsChanged": "تغيّرت الشروط. راجع الشروط الجديدة قبل التأكيد.",
+  "bookingDepositNote": "العربون يُدفع للفني مباشرة. التطبيق لا يحتفظ به ولا يضمن رده.",
+  "bookingPayment": "وسيلة الدفع",
+  "paymentCash": "كاش",
+  "paymentInstapay": "InstaPay",
+  "bookingFeeAgreement": "أوافق على دفع رسوم المشوار ({amount}) إذا ألغيت بعد وصول الفني.",
+  "@bookingFeeAgreement": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  }
 }

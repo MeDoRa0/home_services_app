@@ -6,6 +6,8 @@ import '../addresses/address_providers.dart';
 import '../addresses/addresses_screen.dart';
 import '../home/categories.dart';
 import '../l10n/l10n.dart';
+import '../negotiations/negotiation_providers.dart';
+import '../negotiations/offers_section.dart';
 import '../widgets/async_view.dart';
 import '../widgets/refreshable_list.dart';
 import 'cancel_request_sheet.dart';
@@ -60,6 +62,7 @@ class _RequestBody extends ConsumerWidget {
     return RefreshableList(
       onRefresh: () {
         ref.invalidate(requestPhotosProvider(request.id));
+        ref.invalidate(offerBoardProvider(request.id));
         return ref.refresh(requestDetailsProvider(request.id).future);
       },
       children: [
@@ -78,7 +81,7 @@ class _RequestBody extends ConsumerWidget {
         ),
         if (isOpen) ...[
           const SizedBox(height: AppSpacing.sm),
-          Text(l10n.requestOpenHint),
+          OffersSection(requestId: request.id),
         ],
         const SizedBox(height: AppSpacing.lg),
         AppCard(

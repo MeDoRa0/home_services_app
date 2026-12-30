@@ -371,4 +371,150 @@ class CustomerLocalizationsAr extends CustomerLocalizations {
 
   @override
   String get requestSent => 'تم إرسال طلبك.';
+
+  @override
+  String get backToRequest => 'العودة إلى الطلب';
+
+  @override
+  String get offersTitle => 'العروض';
+
+  @override
+  String get offersOldest => 'الأقدم';
+
+  @override
+  String get offersCheapest => 'الأقل سعرًا';
+
+  @override
+  String get offersEarliest => 'الأقرب موعدًا';
+
+  @override
+  String get offerAccept => 'قبول العرض';
+
+  @override
+  String get offerNegotiate => 'تفاوض';
+
+  @override
+  String get negotiationTitle => 'التفاوض';
+
+  @override
+  String get negotiationTerms => 'الشروط';
+
+  @override
+  String get negotiationChat => 'المحادثة';
+
+  @override
+  String negotiationOpenWith(String name) {
+    return 'تتفاوض الآن مع $name';
+  }
+
+  @override
+  String negotiationAgreedWith(String name) {
+    return 'اتفقت مع $name';
+  }
+
+  @override
+  String get negotiationOpenHint => 'لاختيار عرض آخر، أنهِ هذا التفاوض أولًا.';
+
+  @override
+  String get negotiationOpen => 'فتح التفاوض';
+
+  @override
+  String negotiationFee(String amount) {
+    return 'رسوم المشوار: $amount. لا تتغير في التفاوض.';
+  }
+
+  @override
+  String negotiationWaiting(String name) {
+    return 'في انتظار رد $name.';
+  }
+
+  @override
+  String get negotiationEnd => 'إنهاء التفاوض';
+
+  @override
+  String get negotiationEndQuestion => 'إنهاء التفاوض؟';
+
+  @override
+  String get negotiationEndHint =>
+      'ستُغلق المحادثة، ويمكنك بعدها اختيار أي عرض متاح.';
+
+  @override
+  String get negotiationEndConfirm => 'إنهاء';
+
+  @override
+  String get negotiationEnded => 'انتهى التفاوض';
+
+  @override
+  String get negotiationEndedHint =>
+      'يمكنك متابعة العروض المتاحة من صفحة الطلب.';
+
+  @override
+  String get proposalAccept => 'قبول الاقتراح';
+
+  @override
+  String get proposeOther => 'اقتراح شروط أخرى';
+
+  @override
+  String get proposePrice => 'السعر بالجنيه';
+
+  @override
+  String get proposePriceInvalid => 'اكتب سعرًا صحيحًا، مثل 450.';
+
+  @override
+  String proposePriceBelowFee(String amount) {
+    return 'السعر لا يقل عن رسوم المشوار ($amount).';
+  }
+
+  @override
+  String get proposeDeposit => 'العربون بالجنيه (اختياري)';
+
+  @override
+  String get proposeDepositInvalid => 'اكتب عربونًا صحيحًا، أو اتركه فارغًا.';
+
+  @override
+  String get proposeDepositAbovePrice => 'العربون لا يزيد عن السعر.';
+
+  @override
+  String get proposeArrivalRequired => 'اختر موعد الوصول.';
+
+  @override
+  String get proposeNoTimes =>
+      'انتهت الفترة التي اخترتها لوصول الفني، ولا يوجد موعد متاح فيها.';
+
+  @override
+  String get proposeSend => 'إرسال الاقتراح';
+
+  @override
+  String get bookingContinue => 'متابعة تأكيد الحجز';
+
+  @override
+  String get bookingConfirmTitle => 'مراجعة الحجز';
+
+  @override
+  String get bookingConfirm => 'تأكيد الحجز';
+
+  @override
+  String get bookingConfirmed => 'تم تأكيد الحجز';
+
+  @override
+  String get bookingTermsChanged =>
+      'تغيّرت الشروط. راجع الشروط الجديدة قبل التأكيد.';
+
+  @override
+  String get bookingDepositNote =>
+      'العربون يُدفع للفني مباشرة. التطبيق لا يحتفظ به ولا يضمن رده.';
+
+  @override
+  String get bookingPayment => 'وسيلة الدفع';
+
+  @override
+  String get paymentCash => 'كاش';
+
+  @override
+  String get paymentInstapay => 'InstaPay';
+
+  @override
+  String bookingFeeAgreement(String amount) {
+    return 'أوافق على دفع رسوم المشوار ($amount) إذا ألغيت بعد وصول الفني.';
+  }
 }

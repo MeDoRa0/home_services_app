@@ -19,8 +19,21 @@ class NotificationsScreen extends StatelessWidget {
         if (item.data case {'request_id': final String id}) {
           context.push(AppRoutes.request(id));
         }
+      case NotificationType.proposalReceived ||
+          NotificationType.proposalAccepted ||
+          NotificationType.negotiationEnded ||
+          NotificationType.messageReceived:
+        if (item.data case {
+          'request_id': final String requestId,
+          'negotiation_id': final String id,
+        }) {
+          // The request is below, because the negotiation goes back to it.
+          context
+            ..push(AppRoutes.request(requestId))
+            ..push(AppRoutes.negotiation(id));
+        }
       default:
-      // The screens of negotiations (C-04) and bookings (C-05) come later.
+      // The screens of bookings (C-05) come later.
     }
   }
 

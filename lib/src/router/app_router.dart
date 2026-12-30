@@ -10,6 +10,9 @@ import '../directory/directory_screen.dart';
 import '../directory/provider_screen.dart';
 import '../home/home_screen.dart';
 import '../maps/map_pin_screen.dart';
+import '../negotiations/confirm_booking_screen.dart';
+import '../negotiations/negotiation_screen.dart';
+import '../negotiations/propose_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../requests/new_request_screen.dart';
 import '../requests/request_screen.dart';
@@ -42,6 +45,14 @@ abstract final class AppRoutes {
   static String request(String id) => '/request/$id';
 
   static String provider(String id) => '/provider/$id';
+
+  static String negotiation(String id) => '/negotiation/$id';
+
+  static String propose(String negotiationId) =>
+      '/negotiation/$negotiationId/propose';
+
+  static String confirmBooking(String negotiationId) =>
+      '/negotiation/$negotiationId/confirm';
 }
 
 /// Lives as long as one signed-in session, so every login starts at home.
@@ -103,6 +114,21 @@ final appRouterProvider = Provider.autoDispose<GoRouter>((ref) {
         path: AppRoutes.provider(':id'),
         builder: (_, state) =>
             ProviderScreen(providerId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.negotiation(':id'),
+        builder: (_, state) =>
+            NegotiationScreen(negotiationId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.propose(':id'),
+        builder: (_, state) =>
+            ProposeScreen(negotiationId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.confirmBooking(':id'),
+        builder: (_, state) =>
+            ConfirmBookingScreen(negotiationId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.editName,
