@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
+import '../bookings/booking_texts.dart';
 import '../l10n/l10n.dart';
 import '../widgets/async_view.dart';
 import 'negotiation_providers.dart';
@@ -154,10 +155,7 @@ class _ConfirmFormState extends ConsumerState<_ConfirmForm> {
                     value: value,
                     enabled: isIdle,
                     contentPadding: EdgeInsetsDirectional.zero,
-                    title: Text(switch (value) {
-                      PaymentMethod.cash => l10n.paymentCash,
-                      PaymentMethod.instapay => l10n.paymentInstapay,
-                    }),
+                    title: Text(paymentMethodText(l10n, value)),
                   ),
               ],
             ),

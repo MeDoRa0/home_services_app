@@ -673,7 +673,8 @@ void main() {
         'id,request_id,negotiation_id,category_id,area_id,provider_id,'
         'customer_name,provider_name,price_piasters,appointment_at,'
         'deposit_piasters,cancellation_fee_piasters,payment_method,status,'
-        'completion_requested_at,customer_said_done,cancelled_by';
+        'completion_requested_at,customer_said_done,cancelled_by,'
+        'cancel_reason';
     const row = {
       'id': 'b1',
       'request_id': 'r1',
@@ -692,6 +693,7 @@ void main() {
       'completion_requested_at': '2026-03-01T14:00:00+02:00',
       'customer_said_done': false,
       'cancelled_by': null,
+      'cancel_reason': null,
     };
 
     test('reads one', () async {
@@ -712,12 +714,18 @@ void main() {
       expect(booking.completionRequestedAt, DateTime.utc(2026, 3, 1, 12));
       expect(booking.customerSaidDone, isFalse);
       expect(booking.cancelledBy, isNull);
+      expect(booking.isEnded, isFalse);
     });
 
     test('finds the last one of a request, or none', () async {
       final supabase = await signedIn(
         (_) => json([
-          {...row, 'status': 'cancelled', 'cancelled_by': 'provider'},
+          {
+            ...row,
+            'status': 'cancelled',
+            'cancelled_by': 'provider',
+            'cancel_reason': 'customer_absent',
+          },
         ]),
       );
       final repository = SupabaseBookingRepository(supabase.client);
@@ -732,6 +740,8 @@ void main() {
       });
       expect(booking!.status, BookingStatus.cancelled);
       expect(booking.cancelledBy, BookingSide.provider);
+      expect(booking.cancelReason, ProviderCancelReason.customerAbsent.code);
+      expect(booking.isEnded, isTrue);
 
       supabase.answer = (_) => json(<Object>[]);
       expect(await repository.getLatestForRequest('r1'), isNull);
@@ -742,6 +752,7 @@ void main() {
         (_) => json([
           {'key': 'absent_wait_minutes', 'value': 15},
           {'key': 'completion_timeout_minutes', 'value': 60},
+          {'key': 'arrival_code_ttl_seconds', 'value': 120},
         ]),
       );
 
@@ -749,10 +760,13 @@ void main() {
 
       expectQuery(supabase, 'settings', {
         'select': 'key,value',
-        'key': 'in.("completion_timeout_minutes","absent_wait_minutes")',
+        'key':
+            'in.("completion_timeout_minutes","absent_wait_minutes",'
+            '"arrival_code_ttl_seconds")',
       });
       expect(rules.completionTimeout, const Duration(hours: 1));
       expect(rules.absentWait, const Duration(minutes: 15));
+      expect(rules.arrivalCodeLifetime, const Duration(minutes: 2));
     });
 
     test('one that cannot be read is NOT_FOUND', () async {

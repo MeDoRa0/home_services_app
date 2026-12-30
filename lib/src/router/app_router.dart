@@ -6,6 +6,8 @@ import '../account/account_screen.dart';
 import '../account/edit_name_screen.dart';
 import '../addresses/address_form_screen.dart';
 import '../addresses/addresses_screen.dart';
+import '../bookings/arrival_code_screen.dart';
+import '../bookings/booking_screen.dart';
 import '../directory/directory_screen.dart';
 import '../directory/provider_screen.dart';
 import '../home/home_screen.dart';
@@ -57,6 +59,10 @@ abstract final class AppRoutes {
 
   static String confirmBooking(String negotiationId) =>
       '/negotiation/$negotiationId/confirm';
+
+  static String booking(String id) => '/booking/$id';
+
+  static String arrivalCode(String bookingId) => '/booking/$bookingId/code';
 }
 
 /// Lives as long as one signed-in session, so every login starts at home.
@@ -135,6 +141,16 @@ final appRouterProvider = Provider.autoDispose<GoRouter>((ref) {
         path: AppRoutes.confirmBooking(':id'),
         builder: (_, state) =>
             ConfirmBookingScreen(negotiationId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.booking(':id'),
+        builder: (_, state) =>
+            BookingScreen(bookingId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.arrivalCode(':id'),
+        builder: (_, state) =>
+            ArrivalCodeScreen(bookingId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.editName,

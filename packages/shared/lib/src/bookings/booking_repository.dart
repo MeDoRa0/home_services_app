@@ -89,7 +89,8 @@ class SupabaseBookingRepository implements BookingRepository {
       'id, request_id, negotiation_id, category_id, area_id, provider_id, '
       'customer_name, provider_name, price_piasters, appointment_at, '
       'deposit_piasters, cancellation_fee_piasters, payment_method, status, '
-      'completion_requested_at, customer_said_done, cancelled_by';
+      'completion_requested_at, customer_said_done, cancelled_by, '
+      'cancel_reason';
 
   final SupabaseClient _client;
 
@@ -137,16 +138,18 @@ class SupabaseBookingRepository implements BookingRepository {
   Future<BookingRules> getRules() => guardRequest(() async {
     const timeout = 'completion_timeout_minutes';
     const absentWait = 'absent_wait_minutes';
+    const codeLifetime = 'arrival_code_ttl_seconds';
     final rows = await _client.from('settings').select('key, value').inFilter(
       'key',
-      [timeout, absentWait],
+      [timeout, absentWait, codeLifetime],
     );
-    final minutes = {
+    final values = {
       for (final row in rows) row['key'] as String: row['value'] as int,
     };
     return BookingRules(
-      completionTimeout: Duration(minutes: minutes[timeout]!),
-      absentWait: Duration(minutes: minutes[absentWait]!),
+      completionTimeout: Duration(minutes: values[timeout]!),
+      absentWait: Duration(minutes: values[absentWait]!),
+      arrivalCodeLifetime: Duration(seconds: values[codeLifetime]!),
     );
   });
 

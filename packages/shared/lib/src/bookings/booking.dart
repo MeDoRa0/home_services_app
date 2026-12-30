@@ -58,6 +58,7 @@ class Booking {
     this.completionRequestedAt,
     this.customerSaidDone,
     this.cancelledBy,
+    this.cancelReason,
   });
 
   Booking.fromJson(Map<String, dynamic> json)
@@ -87,7 +88,8 @@ class Booking {
       cancelledBy = switch (json['cancelled_by']) {
         final String value => BookingSide.values.byName(value),
         _ => null,
-      };
+      },
+      cancelReason = json['cancel_reason'] as String?;
 
   final String id;
   final String requestId;
@@ -115,6 +117,16 @@ class Booking {
 
   /// Null unless [status] is cancelled.
   final BookingSide? cancelledBy;
+
+  /// The code of a `CustomerCancelReason` or a [ProviderCancelReason],
+  /// depending on [cancelledBy].
+  final String? cancelReason;
+
+  /// Whether nothing can change any more, and the chat is closed.
+  bool get isEnded => switch (status) {
+    BookingStatus.completed || BookingStatus.cancelled => true,
+    _ => false,
+  };
 }
 
 /// How long the server waits in some steps of a booking.
@@ -122,6 +134,7 @@ class BookingRules {
   const BookingRules({
     required this.completionTimeout,
     required this.absentWait,
+    required this.arrivalCodeLifetime,
   });
 
   /// From `Booking.completionRequestedAt` until the booking completes by
@@ -131,6 +144,10 @@ class BookingRules {
   /// From the appointment until the provider can say that the customer is
   /// absent.
   final Duration absentWait;
+
+  /// How long an [ArrivalCode] works. Counting from the moment it arrives
+  /// does not depend on the clock of the phone, unlike its `expiresAt`.
+  final Duration arrivalCodeLifetime;
 }
 
 /// Proves to the provider's app that the provider is with the customer.

@@ -4,13 +4,17 @@ import 'package:shared/shared.dart';
 
 import '../addresses/address_providers.dart';
 import '../addresses/addresses_screen.dart';
+import '../bookings/booking_card.dart';
+import '../bookings/booking_providers.dart';
 import '../home/categories.dart';
 import '../l10n/l10n.dart';
 import '../negotiations/negotiation_providers.dart';
 import '../negotiations/offers_section.dart';
 import '../widgets/async_view.dart';
 import '../widgets/refreshable_list.dart';
-import 'cancel_request_sheet.dart';
+import 'arrival_window_field.dart';
+import 'cancel_sheet.dart';
+import 'new_time_card.dart';
 import 'request_providers.dart';
 import 'request_texts.dart';
 
@@ -40,6 +44,42 @@ class _RequestBody extends ConsumerWidget {
 
   final RequestDetails details;
 
+  Future<void> _cancel(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final id = details.request.id;
+    final repository = ref.read(requestRepositoryProvider);
+    final isCancelled = await showCancelSheet(
+      context,
+      question: l10n.requestCancelReason,
+      onCancel: (reason, note) async {
+        try {
+          await repository.cancel(id, reason, note: note);
+        } finally {
+          // Also after a failure: the request may have changed meanwhile.
+          if (context.mounted) {
+            ref
+              ..invalidate(ownRequestsProvider)
+              ..invalidate(requestDetailsProvider(id));
+          }
+        }
+      },
+    );
+    if (!isCancelled || !context.mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.requestCancelled)));
+  }
+
+  /// What the customer can do about the request now.
+  Widget _nextStep(WidgetRef ref) {
+    final request = details.request;
+    if (request.status != RequestStatus.open) {
+      return BookingCard(requestId: request.id);
+    }
+    return needsNewTime(request, ref.watch(clockProvider)())
+        ? NewTimeCard(request: request)
+        : OffersSection(requestId: request.id);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
@@ -63,6 +103,7 @@ class _RequestBody extends ConsumerWidget {
       onRefresh: () {
         ref.invalidate(requestPhotosProvider(request.id));
         ref.invalidate(offerBoardProvider(request.id));
+        ref.invalidate(requestBookingIdProvider(request.id));
         return ref.refresh(requestDetailsProvider(request.id).future);
       },
       children: [
@@ -79,10 +120,8 @@ class _RequestBody extends ConsumerWidget {
             RequestStatusBadge(status: request.status),
           ],
         ),
-        if (isOpen) ...[
-          const SizedBox(height: AppSpacing.sm),
-          OffersSection(requestId: request.id),
-        ],
+        const SizedBox(height: AppSpacing.sm),
+        _nextStep(ref),
         const SizedBox(height: AppSpacing.lg),
         AppCard(
           child: Column(
@@ -128,7 +167,7 @@ class _RequestBody extends ConsumerWidget {
             label: l10n.requestCancel,
             icon: Icons.close,
             variant: AppButtonVariant.secondary,
-            onPressed: () => showCancelRequestSheet(context, request.id),
+            onPressed: () => _cancel(context, ref),
           ),
         ],
       ],

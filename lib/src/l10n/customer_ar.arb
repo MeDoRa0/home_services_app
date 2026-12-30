@@ -226,5 +226,77 @@
     "placeholders": {
       "amount": { "type": "String" }
     }
-  }
+  },
+  "bookingTitle": "متابعة الحجز",
+  "bookingWith": "حجزك مع {name}",
+  "@bookingWith": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "bookingFollow": "متابعة الحجز",
+  "bookingDetails": "تفاصيل الحجز",
+  "backToBooking": "العودة إلى الحجز",
+  "bookingOnTheWay": "الفني في الطريق",
+  "bookingArrived": "وصل الفني",
+  "bookingInProgress": "الشغل جارٍ",
+  "bookingAwaitingConfirmation": "أنهى الفني الشغل",
+  "bookingCompleted": "اكتملت الخدمة",
+  "bookingCancelled": "تم إلغاء الحجز",
+  "bookingAppointment": "الموعد: {time}",
+  "@bookingAppointment": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "bookingPaymentValue": "الدفع للفني مباشرة: {method}",
+  "@bookingPaymentValue": {
+    "placeholders": {
+      "method": { "type": "String" }
+    }
+  },
+  "bookingChat": "محادثة الفني",
+  "bookingCancel": "إلغاء الحجز",
+  "bookingCancelReason": "لماذا تريد إلغاء الحجز؟",
+  "bookingCancelFree": "لا توجد رسوم مشوار إذا ألغيت قبل وصول الفني.",
+  "bookingCancelFee": "وصل الفني، لذلك تدفع له رسوم المشوار ({amount}) مباشرة إذا ألغيت الآن.",
+  "@bookingCancelFee": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "bookingCancelledByCustomer": "ألغيت هذا الحجز، وأُغلق الطلب.",
+  "bookingCancelledByProvider": "ألغى الفني هذا الحجز، وعاد طلبك مفتوحًا لعروض الفنيين الآخرين.",
+  "bookingCancelledAbsent": "ألغى الفني هذا الحجز لأنه لم يجدك في الموعد، وأُغلق الطلب.",
+  "arrivalCodePrompt": "عندما يصل الفني، اعرض عليه الكود ليؤكد وصوله.",
+  "arrivalCodeShow": "عرض كود الوصول",
+  "arrivalCodeTitle": "كود الوصول",
+  "arrivalCodeHint": "يمسح الفني هذا الكود من تطبيقه أو يكتب أرقامه. لا تعرضه قبل وصوله.",
+  "arrivalCodeRenews": "يتجدد الكود تلقائيًا بعد {time}",
+  "@arrivalCodeRenews": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "completionQuestion": "هل انتهت الخدمة؟",
+  "completionTimeLeft": "يُغلق الحجز تلقائيًا بعد {time}",
+  "@completionTimeLeft": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "completionClosing": "انتهت المهلة، وسيُغلق الحجز خلال لحظات.",
+  "completionNotDoneHint": "اختيار «لا» يبلغ الفني، ولا يوقف الإغلاق التلقائي.",
+  "completionNotDoneSent": "أبلغنا الفني أن الخدمة لم تنتهِ. تواصل معه في المحادثة قبل الإغلاق التلقائي.",
+  "completionYes": "نعم، انتهت",
+  "completionNo": "لا، لم تنتهِ",
+  "newTimeTitle": "اختر موعدًا جديدًا",
+  "newTimeHint": "ألغى الفني الحجز، وانتهت الفترة التي اخترتها. اختر موعدًا قبل {deadline} ليظهر طلبك للفنيين مرة أخرى.",
+  "@newTimeHint": {
+    "placeholders": {
+      "deadline": { "type": "String" }
+    }
+  },
+  "newTimeSend": "تأكيد الموعد",
+  "newTimeSent": "تم تغيير الموعد، وعاد طلبك للفنيين."
 }

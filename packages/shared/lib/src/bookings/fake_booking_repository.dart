@@ -18,12 +18,13 @@ class FakeBookingRepository with FakeRequests implements BookingRepository {
   /// The version and payment method in the last [confirm].
   (int, PaymentMethod)? confirmation;
 
-  /// The code of the reason and the note in the last cancellation.
-  (String, String?)? cancellation;
+  /// The note in the last cancellation. The reason is in the booking.
+  String? cancelNote;
 
   BookingRules rules = const BookingRules(
     completionTimeout: Duration(hours: 1),
     absentWait: Duration(minutes: 15),
+    arrivalCodeLifetime: Duration(minutes: 2),
   );
 
   /// The code that [confirmArrival] accepts.
@@ -133,8 +134,13 @@ class FakeBookingRepository with FakeRequests implements BookingRepository {
       BookingStatus.arrived,
       BookingStatus.inProgress,
     });
-    cancellation = (reason.code, note);
-    _replace(index, BookingStatus.cancelled, cancelledBy: BookingSide.customer);
+    cancelNote = note;
+    _replace(
+      index,
+      BookingStatus.cancelled,
+      cancelledBy: BookingSide.customer,
+      cancelReason: reason.code,
+    );
   }
 
   @override
@@ -148,8 +154,13 @@ class FakeBookingRepository with FakeRequests implements BookingRepository {
       BookingStatus.onTheWay,
       BookingStatus.arrived,
     });
-    cancellation = (reason.code, note);
-    _replace(index, BookingStatus.cancelled, cancelledBy: BookingSide.provider);
+    cancelNote = note;
+    _replace(
+      index,
+      BookingStatus.cancelled,
+      cancelledBy: BookingSide.provider,
+      cancelReason: reason.code,
+    );
   }
 
   Future<int> _requireStatus(String id, Set<BookingStatus> allowed) async {
@@ -177,6 +188,7 @@ class FakeBookingRepository with FakeRequests implements BookingRepository {
     DateTime? completionRequestedAt,
     bool? customerSaidDone,
     BookingSide? cancelledBy,
+    String? cancelReason,
   }) {
     final old = bookings[index];
     bookings[index] = Booking(
@@ -195,6 +207,7 @@ class FakeBookingRepository with FakeRequests implements BookingRepository {
       completionRequestedAt: completionRequestedAt,
       customerSaidDone: customerSaidDone,
       cancelledBy: cancelledBy,
+      cancelReason: cancelReason,
     );
   }
 

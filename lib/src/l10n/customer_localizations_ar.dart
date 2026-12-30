@@ -517,4 +517,136 @@ class CustomerLocalizationsAr extends CustomerLocalizations {
   String bookingFeeAgreement(String amount) {
     return 'أوافق على دفع رسوم المشوار ($amount) إذا ألغيت بعد وصول الفني.';
   }
+
+  @override
+  String get bookingTitle => 'متابعة الحجز';
+
+  @override
+  String bookingWith(String name) {
+    return 'حجزك مع $name';
+  }
+
+  @override
+  String get bookingFollow => 'متابعة الحجز';
+
+  @override
+  String get bookingDetails => 'تفاصيل الحجز';
+
+  @override
+  String get backToBooking => 'العودة إلى الحجز';
+
+  @override
+  String get bookingOnTheWay => 'الفني في الطريق';
+
+  @override
+  String get bookingArrived => 'وصل الفني';
+
+  @override
+  String get bookingInProgress => 'الشغل جارٍ';
+
+  @override
+  String get bookingAwaitingConfirmation => 'أنهى الفني الشغل';
+
+  @override
+  String get bookingCompleted => 'اكتملت الخدمة';
+
+  @override
+  String get bookingCancelled => 'تم إلغاء الحجز';
+
+  @override
+  String bookingAppointment(String time) {
+    return 'الموعد: $time';
+  }
+
+  @override
+  String bookingPaymentValue(String method) {
+    return 'الدفع للفني مباشرة: $method';
+  }
+
+  @override
+  String get bookingChat => 'محادثة الفني';
+
+  @override
+  String get bookingCancel => 'إلغاء الحجز';
+
+  @override
+  String get bookingCancelReason => 'لماذا تريد إلغاء الحجز؟';
+
+  @override
+  String get bookingCancelFree =>
+      'لا توجد رسوم مشوار إذا ألغيت قبل وصول الفني.';
+
+  @override
+  String bookingCancelFee(String amount) {
+    return 'وصل الفني، لذلك تدفع له رسوم المشوار ($amount) مباشرة إذا ألغيت الآن.';
+  }
+
+  @override
+  String get bookingCancelledByCustomer => 'ألغيت هذا الحجز، وأُغلق الطلب.';
+
+  @override
+  String get bookingCancelledByProvider =>
+      'ألغى الفني هذا الحجز، وعاد طلبك مفتوحًا لعروض الفنيين الآخرين.';
+
+  @override
+  String get bookingCancelledAbsent =>
+      'ألغى الفني هذا الحجز لأنه لم يجدك في الموعد، وأُغلق الطلب.';
+
+  @override
+  String get arrivalCodePrompt =>
+      'عندما يصل الفني، اعرض عليه الكود ليؤكد وصوله.';
+
+  @override
+  String get arrivalCodeShow => 'عرض كود الوصول';
+
+  @override
+  String get arrivalCodeTitle => 'كود الوصول';
+
+  @override
+  String get arrivalCodeHint =>
+      'يمسح الفني هذا الكود من تطبيقه أو يكتب أرقامه. لا تعرضه قبل وصوله.';
+
+  @override
+  String arrivalCodeRenews(String time) {
+    return 'يتجدد الكود تلقائيًا بعد $time';
+  }
+
+  @override
+  String get completionQuestion => 'هل انتهت الخدمة؟';
+
+  @override
+  String completionTimeLeft(String time) {
+    return 'يُغلق الحجز تلقائيًا بعد $time';
+  }
+
+  @override
+  String get completionClosing => 'انتهت المهلة، وسيُغلق الحجز خلال لحظات.';
+
+  @override
+  String get completionNotDoneHint =>
+      'اختيار «لا» يبلغ الفني، ولا يوقف الإغلاق التلقائي.';
+
+  @override
+  String get completionNotDoneSent =>
+      'أبلغنا الفني أن الخدمة لم تنتهِ. تواصل معه في المحادثة قبل الإغلاق التلقائي.';
+
+  @override
+  String get completionYes => 'نعم، انتهت';
+
+  @override
+  String get completionNo => 'لا، لم تنتهِ';
+
+  @override
+  String get newTimeTitle => 'اختر موعدًا جديدًا';
+
+  @override
+  String newTimeHint(String deadline) {
+    return 'ألغى الفني الحجز، وانتهت الفترة التي اخترتها. اختر موعدًا قبل $deadline ليظهر طلبك للفنيين مرة أخرى.';
+  }
+
+  @override
+  String get newTimeSend => 'تأكيد الموعد';
+
+  @override
+  String get newTimeSent => 'تم تغيير الموعد، وعاد طلبك للفنيين.';
 }

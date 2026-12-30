@@ -1,40 +1,53 @@
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
 import '../l10n/l10n.dart';
-import 'request_providers.dart';
 import 'request_texts.dart';
 
-/// Asks for a reason and cancels the open request.
-Future<void> showCancelRequestSheet(
-  BuildContext context,
-  String requestId,
-) async {
+/// Throws a [DataFailure] when it is not cancelled.
+typedef CancelAction = Future<void> Function(
+  CustomerCancelReason reason,
+  String? note,
+);
+
+/// Asks why the customer cancels a request or a booking, and then runs
+/// [onCancel]. Returns whether it is cancelled.
+Future<bool> showCancelSheet(
+  BuildContext context, {
+  required String question,
+  Widget? notice,
+  required CancelAction onCancel,
+}) async {
   final isCancelled = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    builder: (_) => _CancelRequestSheet(requestId: requestId),
+    builder: (_) =>
+        _CancelSheet(question: question, notice: notice, onCancel: onCancel),
   );
-  if (isCancelled != true || !context.mounted) return;
-  ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text(context.l10n.requestCancelled)));
+  return isCancelled ?? false;
 }
 
-class _CancelRequestSheet extends ConsumerStatefulWidget {
-  const _CancelRequestSheet({required this.requestId});
+class _CancelSheet extends StatefulWidget {
+  const _CancelSheet({
+    required this.question,
+    required this.notice,
+    required this.onCancel,
+  });
 
-  final String requestId;
+  final String question;
+
+  /// What the customer should know first.
+  final Widget? notice;
+  final CancelAction onCancel;
 
   @override
-  ConsumerState<_CancelRequestSheet> createState() =>
-      _CancelRequestSheetState();
+  State<_CancelSheet> createState() => _CancelSheetState();
 }
 
-class _CancelRequestSheetState extends ConsumerState<_CancelRequestSheet> {
+class _CancelSheetState extends State<_CancelSheet> {
   final _note = TextEditingController();
   CustomerCancelReason? _reason;
   DataFailure? _failure;
@@ -53,21 +66,14 @@ class _CancelRequestSheetState extends ConsumerState<_CancelRequestSheet> {
     });
     DataFailure? failure;
     try {
-      await ref
-          .read(requestRepositoryProvider)
-          .cancel(
-            widget.requestId,
-            reason,
-            note: reason == CustomerCancelReason.other ? _note.text : null,
-          );
+      await widget.onCancel(
+        reason,
+        reason == CustomerCancelReason.other ? _note.text : null,
+      );
     } on DataFailure catch (error) {
       failure = error;
     }
     if (!mounted) return;
-    // Also after a failure: the request may have changed in the meantime.
-    ref
-      ..invalidate(ownRequestsProvider)
-      ..invalidate(requestDetailsProvider(widget.requestId));
     if (failure == null) {
       Navigator.pop(context, true);
       return;
@@ -96,8 +102,9 @@ class _CancelRequestSheetState extends ConsumerState<_CancelRequestSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.requestCancelReason, style: theme.textTheme.titleMedium),
+          Text(widget.question, style: theme.textTheme.titleMedium),
           const SizedBox(height: AppSpacing.sm),
+          ?widget.notice,
           RadioGroup<CustomerCancelReason>(
             groupValue: reason,
             onChanged: (value) => setState(() => _reason = value),

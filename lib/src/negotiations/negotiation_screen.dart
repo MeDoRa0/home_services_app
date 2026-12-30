@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
 
+import '../bookings/booking_providers.dart';
 import '../l10n/l10n.dart';
 import '../router/app_router.dart';
 import '../widgets/async_view.dart';
@@ -35,6 +36,10 @@ class NegotiationScreen extends ConsumerWidget {
             if (negotiation.status == NegotiationStatus.ended) {
               return const NegotiationEndedView();
             }
+            if (negotiation.status == NegotiationStatus.confirmed &&
+                _isBookingEnded(ref, negotiation)) {
+              return _Terms(negotiation: negotiation);
+            }
             return DefaultTabController(
               length: 2,
               initialIndex: startsAtChat ? 1 : 0,
@@ -61,6 +66,14 @@ class NegotiationScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// Whether the chat of a confirmed negotiation is closed. False until the
+  /// booking has loaded, so the chat opens without waiting for it.
+  bool _isBookingEnded(WidgetRef ref, Negotiation negotiation) {
+    final id = ref.watch(requestBookingIdProvider(negotiation.requestId)).value;
+    if (id == null) return false;
+    return ref.watch(bookingProvider(id)).value?.isEnded ?? false;
   }
 }
 

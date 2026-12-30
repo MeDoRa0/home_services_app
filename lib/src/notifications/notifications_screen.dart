@@ -36,8 +36,20 @@ class NotificationsScreen extends StatelessWidget {
                   : AppRoutes.negotiation(id),
             );
         }
+      case NotificationType.bookingStatusChanged ||
+          NotificationType.completionRequested ||
+          NotificationType.bookingCancelled:
+        if (item.data case {
+          'request_id': final String requestId,
+          'booking_id': final String id,
+        }) {
+          // Like a negotiation, the booking goes back to its request.
+          context
+            ..push(AppRoutes.request(requestId))
+            ..push(AppRoutes.booking(id));
+        }
       default:
-      // The screens of bookings (C-05) come later.
+      // The rest are for providers, or newer than this version of the app.
     }
   }
 

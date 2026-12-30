@@ -517,4 +517,139 @@ class CustomerLocalizationsEn extends CustomerLocalizations {
   String bookingFeeAgreement(String amount) {
     return 'I agree to pay the call-out fee ($amount) if I cancel after the provider arrives.';
   }
+
+  @override
+  String get bookingTitle => 'Your booking';
+
+  @override
+  String bookingWith(String name) {
+    return 'Your booking with $name';
+  }
+
+  @override
+  String get bookingFollow => 'Follow the booking';
+
+  @override
+  String get bookingDetails => 'Booking details';
+
+  @override
+  String get backToBooking => 'Back to the booking';
+
+  @override
+  String get bookingOnTheWay => 'The provider is on the way';
+
+  @override
+  String get bookingArrived => 'The provider has arrived';
+
+  @override
+  String get bookingInProgress => 'Work in progress';
+
+  @override
+  String get bookingAwaitingConfirmation => 'The provider finished the work';
+
+  @override
+  String get bookingCompleted => 'The service is completed';
+
+  @override
+  String get bookingCancelled => 'The booking was cancelled';
+
+  @override
+  String bookingAppointment(String time) {
+    return 'Appointment: $time';
+  }
+
+  @override
+  String bookingPaymentValue(String method) {
+    return 'Paid directly to the provider: $method';
+  }
+
+  @override
+  String get bookingChat => 'Chat with the provider';
+
+  @override
+  String get bookingCancel => 'Cancel booking';
+
+  @override
+  String get bookingCancelReason => 'Why do you want to cancel the booking?';
+
+  @override
+  String get bookingCancelFree =>
+      'There is no call-out fee if you cancel before the provider arrives.';
+
+  @override
+  String bookingCancelFee(String amount) {
+    return 'The provider has arrived, so if you cancel now you pay them the call-out fee ($amount) directly.';
+  }
+
+  @override
+  String get bookingCancelledByCustomer =>
+      'You cancelled this booking, and the request is closed.';
+
+  @override
+  String get bookingCancelledByProvider =>
+      'The provider cancelled this booking. Your request is open again for offers from others.';
+
+  @override
+  String get bookingCancelledAbsent =>
+      'The provider cancelled this booking because they did not find you at the appointment. The request is closed.';
+
+  @override
+  String get arrivalCodePrompt =>
+      'When the provider arrives, show them the code to confirm their arrival.';
+
+  @override
+  String get arrivalCodeShow => 'Show arrival code';
+
+  @override
+  String get arrivalCodeTitle => 'Arrival code';
+
+  @override
+  String get arrivalCodeHint =>
+      'The provider scans this code with their app, or types its digits. Do not show it before they arrive.';
+
+  @override
+  String arrivalCodeRenews(String time) {
+    return 'The code renews automatically in $time';
+  }
+
+  @override
+  String get completionQuestion => 'Is the service done?';
+
+  @override
+  String completionTimeLeft(String time) {
+    return 'The booking closes automatically in $time';
+  }
+
+  @override
+  String get completionClosing =>
+      'The time is up. The booking will close in a moment.';
+
+  @override
+  String get completionNotDoneHint =>
+      '\"No\" tells the provider, but does not stop the automatic closing.';
+
+  @override
+  String get completionNotDoneSent =>
+      'We told the provider that the service is not done. Contact them in the chat before the booking closes.';
+
+  @override
+  String get completionYes => 'Yes, it is done';
+
+  @override
+  String get completionNo => 'No, not yet';
+
+  @override
+  String get newTimeTitle => 'Choose a new time';
+
+  @override
+  String newTimeHint(String deadline) {
+    return 'The provider cancelled, and the period you chose is over. Choose a new time before $deadline to show your request to providers again.';
+  }
+
+  @override
+  String get newTimeSend => 'Confirm time';
+
+  @override
+  String get newTimeSent =>
+      'The time was changed, and providers can see your request again.';
 }

@@ -997,6 +997,228 @@ abstract class CustomerLocalizations {
   /// In ar, this message translates to:
   /// **'أوافق على دفع رسوم المشوار ({amount}) إذا ألغيت بعد وصول الفني.'**
   String bookingFeeAgreement(String amount);
+
+  /// No description provided for @bookingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة الحجز'**
+  String get bookingTitle;
+
+  /// No description provided for @bookingWith.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجزك مع {name}'**
+  String bookingWith(String name);
+
+  /// No description provided for @bookingFollow.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة الحجز'**
+  String get bookingFollow;
+
+  /// No description provided for @bookingDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الحجز'**
+  String get bookingDetails;
+
+  /// No description provided for @backToBooking.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة إلى الحجز'**
+  String get backToBooking;
+
+  /// No description provided for @bookingOnTheWay.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفني في الطريق'**
+  String get bookingOnTheWay;
+
+  /// No description provided for @bookingArrived.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل الفني'**
+  String get bookingArrived;
+
+  /// No description provided for @bookingInProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشغل جارٍ'**
+  String get bookingInProgress;
+
+  /// No description provided for @bookingAwaitingConfirmation.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنهى الفني الشغل'**
+  String get bookingAwaitingConfirmation;
+
+  /// No description provided for @bookingCompleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتملت الخدمة'**
+  String get bookingCompleted;
+
+  /// No description provided for @bookingCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء الحجز'**
+  String get bookingCancelled;
+
+  /// No description provided for @bookingAppointment.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموعد: {time}'**
+  String bookingAppointment(String time);
+
+  /// No description provided for @bookingPaymentValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع للفني مباشرة: {method}'**
+  String bookingPaymentValue(String method);
+
+  /// No description provided for @bookingChat.
+  ///
+  /// In ar, this message translates to:
+  /// **'محادثة الفني'**
+  String get bookingChat;
+
+  /// No description provided for @bookingCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الحجز'**
+  String get bookingCancel;
+
+  /// No description provided for @bookingCancelReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'لماذا تريد إلغاء الحجز؟'**
+  String get bookingCancelReason;
+
+  /// No description provided for @bookingCancelFree.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد رسوم مشوار إذا ألغيت قبل وصول الفني.'**
+  String get bookingCancelFree;
+
+  /// No description provided for @bookingCancelFee.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل الفني، لذلك تدفع له رسوم المشوار ({amount}) مباشرة إذا ألغيت الآن.'**
+  String bookingCancelFee(String amount);
+
+  /// No description provided for @bookingCancelledByCustomer.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغيت هذا الحجز، وأُغلق الطلب.'**
+  String get bookingCancelledByCustomer;
+
+  /// No description provided for @bookingCancelledByProvider.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغى الفني هذا الحجز، وعاد طلبك مفتوحًا لعروض الفنيين الآخرين.'**
+  String get bookingCancelledByProvider;
+
+  /// No description provided for @bookingCancelledAbsent.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغى الفني هذا الحجز لأنه لم يجدك في الموعد، وأُغلق الطلب.'**
+  String get bookingCancelledAbsent;
+
+  /// No description provided for @arrivalCodePrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندما يصل الفني، اعرض عليه الكود ليؤكد وصوله.'**
+  String get arrivalCodePrompt;
+
+  /// No description provided for @arrivalCodeShow.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض كود الوصول'**
+  String get arrivalCodeShow;
+
+  /// No description provided for @arrivalCodeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الوصول'**
+  String get arrivalCodeTitle;
+
+  /// No description provided for @arrivalCodeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمسح الفني هذا الكود من تطبيقه أو يكتب أرقامه. لا تعرضه قبل وصوله.'**
+  String get arrivalCodeHint;
+
+  /// No description provided for @arrivalCodeRenews.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتجدد الكود تلقائيًا بعد {time}'**
+  String arrivalCodeRenews(String time);
+
+  /// No description provided for @completionQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل انتهت الخدمة؟'**
+  String get completionQuestion;
+
+  /// No description provided for @completionTimeLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُغلق الحجز تلقائيًا بعد {time}'**
+  String completionTimeLeft(String time);
+
+  /// No description provided for @completionClosing.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت المهلة، وسيُغلق الحجز خلال لحظات.'**
+  String get completionClosing;
+
+  /// No description provided for @completionNotDoneHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار «لا» يبلغ الفني، ولا يوقف الإغلاق التلقائي.'**
+  String get completionNotDoneHint;
+
+  /// No description provided for @completionNotDoneSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبلغنا الفني أن الخدمة لم تنتهِ. تواصل معه في المحادثة قبل الإغلاق التلقائي.'**
+  String get completionNotDoneSent;
+
+  /// No description provided for @completionYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم، انتهت'**
+  String get completionYes;
+
+  /// No description provided for @completionNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا، لم تنتهِ'**
+  String get completionNo;
+
+  /// No description provided for @newTimeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر موعدًا جديدًا'**
+  String get newTimeTitle;
+
+  /// No description provided for @newTimeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغى الفني الحجز، وانتهت الفترة التي اخترتها. اختر موعدًا قبل {deadline} ليظهر طلبك للفنيين مرة أخرى.'**
+  String newTimeHint(String deadline);
+
+  /// No description provided for @newTimeSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الموعد'**
+  String get newTimeSend;
+
+  /// No description provided for @newTimeSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تغيير الموعد، وعاد طلبك للفنيين.'**
+  String get newTimeSent;
 }
 
 class _CustomerLocalizationsDelegate
