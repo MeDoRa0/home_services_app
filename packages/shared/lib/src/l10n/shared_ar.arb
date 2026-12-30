@@ -78,7 +78,7 @@
   "notificationOfferReceived": "وصلك عرض جديد على طلبك.",
   "notificationRequestNeedsNewTime": "ألغى الفني الحجز. اختر موعدًا جديدًا قبل انتهاء المهلة.",
   "notificationRequestExpiredNoOffers": "انتهى موعد طلبك دون عروض. يمكنك إنشاء طلب جديد.",
-  "notificationRequestExpiredNoAgreement": "انتهى موعد طلبك دون اتفاق. يمكنك إنشاء طلب جديد.",
+  "notificationRequestExpiredNoAgreement": "انتهى موعد طلبك دون تأكيد حجز. يمكنك إنشاء طلب جديد.",
   "notificationRequestExpiredNoNewTime": "انتهت مهلة اختيار موعد جديد لطلبك. يمكنك إنشاء طلب جديد.",
   "notificationBookingStatusChanged": "تغيّرت حالة حجزك.",
   "notificationCompletionRequested": "أنهى الفني الشغل. هل انتهت الخدمة؟",

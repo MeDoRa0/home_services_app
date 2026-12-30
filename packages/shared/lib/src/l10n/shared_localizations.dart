@@ -350,7 +350,7 @@ abstract class SharedLocalizations {
   /// No description provided for @notificationRequestExpiredNoAgreement.
   ///
   /// In ar, this message translates to:
-  /// **'انتهى موعد طلبك دون اتفاق. يمكنك إنشاء طلب جديد.'**
+  /// **'انتهى موعد طلبك دون تأكيد حجز. يمكنك إنشاء طلب جديد.'**
   String get notificationRequestExpiredNoAgreement;
 
   /// No description provided for @notificationRequestExpiredNoNewTime.

@@ -466,15 +466,42 @@ test('a request expires after its window, and says why', async () => {
   assert.deepEqual(await notificationsOf(quiet.id, quietId), ['request_expired_no_offers']);
 });
 
-test('an open negotiation ends with the request, but agreed terms keep it', async () => {
-  const active = await createNegotiation(db);
-  const agreed = await createAgreement(db);
-  for (const { requestId } of [active, agreed]) await moveWindow(requestId, -60, 0);
+for (const [status, create] of [
+  ['active', createNegotiation],
+  ['agreed', createAgreement],
+]) {
+  test(`a negotiation that is ${status} ends with the request`, async () => {
+    const { provider, customer, requestId, offerId, id } = await create(db);
+    await moveWindow(requestId, -60, 1);
+    await runTasks();
+    assert.equal(await statusOf('service_requests', requestId), 'open');
+    assert.equal(await statusOf('negotiations', id), status);
+
+    await moveWindow(requestId, -60, 0);
+    await runTasks();
+    assert.equal(await statusOf('service_requests', requestId), 'expired');
+    assert.equal(await statusOf('negotiations', id), 'ended');
+    assert.equal(await statusOf('offers', offerId), 'closed');
+    assert.equal(
+      (await notificationsOf(customer.id, requestId)).at(-1),
+      'request_expired_no_agreement',
+    );
+    assert.equal((await notificationsOf(provider.id, requestId)).at(-1), 'offer_closed');
+  });
+}
+
+test('agreed terms wait while the customer can still choose a new window', async () => {
+  const { requestId, id } = await createAgreement(db);
+  await moveWindow(requestId, -60, 0);
+  await setDeadline(requestId, 60);
   await runTasks();
-  assert.equal(await statusOf('service_requests', active.requestId), 'expired');
-  assert.equal(await statusOf('negotiations', active.id), 'ended');
-  assert.equal(await statusOf('service_requests', agreed.requestId), 'open');
-  assert.equal(await statusOf('negotiations', agreed.id), 'agreed');
+  assert.equal(await statusOf('service_requests', requestId), 'open');
+  assert.equal(await statusOf('negotiations', id), 'agreed');
+
+  await setDeadline(requestId, 0);
+  await runTasks();
+  assert.equal(await statusOf('service_requests', requestId), 'expired');
+  assert.equal(await statusOf('negotiations', id), 'ended');
 });
 
 test('a booked request does not expire', async () => {

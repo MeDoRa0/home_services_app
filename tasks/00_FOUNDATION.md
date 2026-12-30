@@ -182,7 +182,7 @@
 - الفنيون المناسبون يستلمون `request_reopened` عند إلغاء الفني، و`request_available` بعد اختيار موعد جديد.
 - `respond_completion` بـ`false` ترسل `customer_not_done` مرة واحدة لكل طلب إنهاء. الإغلاق التلقائي يرسل للعميل `booking_status_changed`.
 - العمولة تُقرَّب لأسفل إلى أقرب قرش. `debt_limit_reached` يُرسل فقط عند الوصول إلى الحد.
-- الطلب المفتوح يصبح `expired` بعد نهاية فترته وبعد `renewal_deadline` إن وُجد، ما لم يكن التفاوض `agreed`. الإشعار `request_expired_no_new_time` إذا كانت المهلة بعد نهاية الفترة، ثم `request_expired_no_agreement` إذا وُجد عرض `active`، وإلا `request_expired_no_offers`.
+- الطلب المفتوح يصبح `expired` بعد نهاية فترته وبعد `renewal_deadline` إن وُجد، حتى لو كان التفاوض `agreed`. الإشعار `request_expired_no_new_time` إذا كانت المهلة بعد نهاية الفترة، ثم `request_expired_no_agreement` إذا وُجد عرض `active`، وإلا `request_expired_no_offers`.
 - التعليق ورد الفني 1000 حرف كحد أقصى لكل منهما. `rating` متوسط `overall` بخانتين عشريتين، و`null` دون تقييمات. `is_new` تعني عدم وجود حجز `completed`.
 - `private.run_scheduled_tasks()` في schema غير مكشوف، ولا يستدعيها أي تطبيق.
 

@@ -158,7 +158,7 @@ class SharedLocalizationsAr extends SharedLocalizations {
 
   @override
   String get notificationRequestExpiredNoAgreement =>
-      'انتهى موعد طلبك دون اتفاق. يمكنك إنشاء طلب جديد.';
+      'انتهى موعد طلبك دون تأكيد حجز. يمكنك إنشاء طلب جديد.';
 
   @override
   String get notificationRequestExpiredNoNewTime =>

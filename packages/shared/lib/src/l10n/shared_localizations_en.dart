@@ -160,7 +160,7 @@ class SharedLocalizationsEn extends SharedLocalizations {
 
   @override
   String get notificationRequestExpiredNoAgreement =>
-      'Your request ended without an agreement. You can create a new one.';
+      'Your request ended without a confirmed booking. You can create a new one.';
 
   @override
   String get notificationRequestExpiredNoNewTime =>
