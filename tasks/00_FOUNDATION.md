@@ -165,6 +165,15 @@
 - **المحادثة المفتوحة** معرّفة في `private.open_chat_ids()` فقط، ومنها تقرأ الرسائل والصور و`send_message`.
 - كل RPC تغيّر عرضًا أو تفاوضًا تقفل الطلب أولًا. `private.close_offers(p_request_id)` تنهي التفاوض المفتوح وتغلق العروض `active` وترسل `offer_closed`.
 
+**قيم الحجز والتنفيذ:**
+
+- `confirm_booking` تتحقق بالترتيب: `REQUEST_NOT_OPEN`، ثم `INVALID_TRANSITION` لتفاوض منتهٍ، ثم `TERMS_CHANGED`، ثم `NOT_AGREED`، ثم `PROVIDER_BLOCKED`، ثم موعد الوصول. وسيلة دفع غير معروفة ترجع `INVALID_INPUT`.
+- حجز واحد غير ملغي لكل طلب، وحجز واحد لكل تفاوض.
+- خطوات الفني كلها في `private.advance_booking`، وترسل للعميل `completion_requested` عند طلب الإنهاء و`booking_status_changed` في الباقي. `data` فيها `request_id` و`booking_id`.
+- كود الوصول 8 أرقام. إصدار كود جديد يلغي السابق. `CODE_EXPIRED` تعني أن العميل يجب أن يعرض كودًا جديدًا، وترجع أيضًا بعد 5 محاولات خاطئة.
+- `resume_work` تمسح `completion_requested_at` و`customer_said_done`، فتبدأ المهلة من جديد في المرة التالية.
+- الدالة التي تنهي حجزًا (F-07) تقفل سطر التفاوض أيضًا، لأن `send_message` تعتمد على هذا القفل حتى لا تُحفظ رسالة بعد إغلاق المحادثة.
+
 **ملاحظة `confirm_arrival`:** الكود الخاطئ يجب أن يزيد عدد المحاولات. استخدام `raise exception` يلغي هذه الزيادة مع الـtransaction، لذلك ترجع الدالة `{"ok": false, "error": "CODE_INVALID"}` بدل رفع خطأ.
 
 ### 2.5 أكواد الأخطاء

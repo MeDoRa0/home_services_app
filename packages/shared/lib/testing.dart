@@ -3,6 +3,7 @@ library;
 
 export 'src/addresses/fake_address_repository.dart';
 export 'src/auth/fake_auth_repository.dart';
+export 'src/bookings/fake_booking_repository.dart';
 export 'src/catalog/fake_catalog_repository.dart';
 export 'src/chat/fake_chat_repository.dart';
 export 'src/data/fake_requests.dart';

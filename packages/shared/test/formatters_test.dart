@@ -22,6 +22,17 @@ void main() {
     expect(formatPiasters(-50, english), 'EGP \u200E-0.50');
   });
 
+  test('reads an amount typed in pounds', () {
+    expect(tryParsePounds('150'), 15000);
+    expect(tryParsePounds(' 150.5 '), 15050);
+    expect(tryParsePounds('0.05'), 5);
+    expect(tryParsePounds('١٥٠٫٢٥'), 15025);
+    expect(tryParsePounds('0'), 0);
+    for (final text in ['', 'x', '-1', '1.234', '1,000', '.5', '1234567890']) {
+      expect(tryParsePounds(text), isNull, reason: text);
+    }
+  });
+
   final winter = DateTime.parse('2026-01-15T10:00:00Z');
   final summer = DateTime.parse('2026-07-15T10:00:00Z');
 

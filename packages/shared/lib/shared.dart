@@ -6,6 +6,8 @@ export 'src/auth/auth_repository.dart';
 export 'src/auth/phone_number.dart';
 export 'src/auth/sign_in_screen.dart';
 export 'src/auth/sign_out_button.dart';
+export 'src/bookings/booking.dart';
+export 'src/bookings/booking_repository.dart';
 export 'src/bytk_tamam_app.dart';
 export 'src/catalog/catalog_item.dart';
 export 'src/catalog/catalog_repository.dart';

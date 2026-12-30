@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import '../l10n/shared_localizations.dart';
+import 'digits.dart';
 
 final _thousands = RegExp(r'\B(?=(\d{3})+$)');
 
@@ -17,4 +18,15 @@ String formatPiasters(int piasters, Locale locale) {
   // right-to-left text.
   final sign = piasters < 0 ? '\u200E-' : '';
   return lookupSharedLocalizations(locale).price('$sign$pounds$decimals');
+}
+
+final _typedPounds = RegExp(r'^(\d{1,9})(?:[.٫](\d{1,2}))?$');
+
+/// The piasters of an amount that the user typed in pounds, such as `150` or
+/// `150.5`, also with Arabic digits. Null when it is not an amount.
+int? tryParsePounds(String text) {
+  final match = _typedPounds.firstMatch(toLatinDigits(text.trim()));
+  if (match == null) return null;
+  final piasters = (match[2] ?? '').padRight(2, '0');
+  return int.parse(match[1]!) * 100 + int.parse(piasters);
 }

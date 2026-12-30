@@ -18,7 +18,13 @@ import {
   offerArgs,
   submitOffer,
 } from './helpers/offers.mjs';
-import { at, bookProvider, createRequest, minutesFromNow } from './helpers/requests.mjs';
+import {
+  at,
+  bookProvider,
+  createRequest,
+  insertBooking,
+  minutesFromNow,
+} from './helpers/requests.mjs';
 
 let db;
 
@@ -71,11 +77,11 @@ const cancel = (userId, requestId) =>
     p_reason: 'problem_solved',
     p_note: null,
   });
-const setDebt = (providerId, amount) =>
+const setDebt = async (providerId, amount) =>
   db.query(
     `insert into public.commission_entries (provider_id, booking_id, kind, amount_piasters)
-     values ($1, gen_random_uuid(), 'commission', $2)`,
-    [providerId, amount],
+     values ($1, $2, 'commission', $3)`,
+    [providerId, await insertBooking(db, providerId), amount],
   );
 
 // Offers

@@ -218,6 +218,40 @@ void main() {
             'p_image_path': startsWith('$userId/'),
           },
         ),
+        'confirm_booking': (
+          (client) => SupabaseBookingRepository(client)
+              .confirm('n1', version: 2, paymentMethod: PaymentMethod.instapay),
+          {
+            'p_negotiation_id': 'n1',
+            'p_version': 2,
+            'p_payment_method': 'instapay',
+          },
+        ),
+        'issue_arrival_code': (
+          (client) => SupabaseBookingRepository(client).issueArrivalCode('b1'),
+          {'p_booking_id': 'b1'},
+        ),
+        'start_trip': (
+          (client) => SupabaseBookingRepository(client).startTrip('b1'),
+          {'p_booking_id': 'b1'},
+        ),
+        'confirm_arrival': (
+          (client) =>
+              SupabaseBookingRepository(client).confirmArrival('b1', '123'),
+          {'p_booking_id': 'b1', 'p_code': '123'},
+        ),
+        'start_work': (
+          (client) => SupabaseBookingRepository(client).startWork('b1'),
+          {'p_booking_id': 'b1'},
+        ),
+        'request_completion': (
+          (client) => SupabaseBookingRepository(client).requestCompletion('b1'),
+          {'p_booking_id': 'b1'},
+        ),
+        'resume_work': (
+          (client) => SupabaseBookingRepository(client).resumeWork('b1'),
+          {'p_booking_id': 'b1'},
+        ),
         'get_wallet': (
           (client) => SupabaseWalletRepository(client).getWallet(),
           {},
@@ -283,6 +317,12 @@ void main() {
     });
     expect(valuesOf('negotiations', 'status'), {
       for (final status in NegotiationStatus.values) status.name,
+    });
+    expect(valuesOf('bookings', 'status'), {
+      for (final status in BookingStatus.values) status.code,
+    });
+    expect(valuesOf('bookings', 'payment_method'), {
+      for (final method in PaymentMethod.values) method.name,
     });
   });
 

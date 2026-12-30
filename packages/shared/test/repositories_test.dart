@@ -668,6 +668,116 @@ void main() {
     });
   });
 
+  group('bookings', () {
+    const columns =
+        'id,request_id,negotiation_id,category_id,area_id,provider_id,'
+        'customer_name,provider_name,price_piasters,appointment_at,'
+        'deposit_piasters,cancellation_fee_piasters,payment_method,status,'
+        'completion_requested_at,customer_said_done';
+    const row = {
+      'id': 'b1',
+      'request_id': 'r1',
+      'negotiation_id': 'n1',
+      'category_id': 'c1',
+      'area_id': 'a1',
+      'provider_id': 'p1',
+      'customer_name': 'منى',
+      'provider_name': 'كريم',
+      'price_piasters': 50000,
+      'appointment_at': '2026-03-01T12:00:00+02:00',
+      'deposit_piasters': 10000,
+      'cancellation_fee_piasters': 5000,
+      'payment_method': 'instapay',
+      'status': 'awaiting_confirmation',
+      'completion_requested_at': '2026-03-01T14:00:00+02:00',
+      'customer_said_done': false,
+    };
+
+    test('reads one', () async {
+      final supabase = await signedIn((_) => json([row]));
+
+      final booking = await SupabaseBookingRepository(supabase.client)
+          .getBooking('b1');
+
+      expectQuery(supabase, 'bookings', {'select': columns, 'id': 'eq.b1'});
+      expect(booking.negotiationId, 'n1');
+      expect(booking.providerName, 'كريم');
+      expect(booking.terms.pricePiasters, 50000);
+      expect(booking.terms.arrivalAt, DateTime.utc(2026, 3, 1, 10));
+      expect(booking.terms.depositPiasters, 10000);
+      expect(booking.cancellationFeePiasters, 5000);
+      expect(booking.paymentMethod, PaymentMethod.instapay);
+      expect(booking.status, BookingStatus.awaitingConfirmation);
+      expect(booking.completionRequestedAt, DateTime.utc(2026, 3, 1, 12));
+      expect(booking.customerSaidDone, isFalse);
+    });
+
+    test('one that cannot be read is NOT_FOUND', () async {
+      final supabase = await signedIn((_) => json(<Object>[]));
+
+      await expectLater(
+        SupabaseBookingRepository(supabase.client).getBooking('b1'),
+        throwsA(isA<DataFailure>().having((e) => e.code, 'code', 'NOT_FOUND')),
+      );
+    });
+
+    test('reads the ones where the user is the provider', () async {
+      final supabase = await signedIn(
+        (_) => json([
+          {
+            ...row,
+            'status': 'confirmed',
+            'completion_requested_at': null,
+            'customer_said_done': null,
+          },
+        ]),
+      );
+
+      final booking = (await SupabaseBookingRepository(
+        supabase.client,
+      ).getOwnAsProvider()).single;
+
+      expectQuery(supabase, 'bookings', {
+        'select': columns,
+        'provider_id': 'eq.$userId',
+        'order': 'appointment_at.desc.nullslast,id.desc.nullslast',
+      });
+      expect(booking.completionRequestedAt, isNull);
+      expect(booking.customerSaidDone, isNull);
+    });
+
+    test('parses an arrival code', () async {
+      final supabase = await signedIn(
+        (_) => json({
+          'code': '00123456',
+          'expires_at': '2026-03-01T12:02:00+02:00',
+        }),
+      );
+
+      final code = await SupabaseBookingRepository(supabase.client)
+          .issueArrivalCode('b1');
+
+      expect(code.code, '00123456');
+      expect(code.expiresAt, DateTime.utc(2026, 3, 1, 10, 2));
+    });
+
+    test('a code that the server refuses is a failure', () async {
+      final supabase = await signedIn(
+        (_) => json({'ok': false, 'error': 'CODE_EXPIRED'}),
+      );
+      final repository = SupabaseBookingRepository(supabase.client);
+
+      await expectLater(
+        repository.confirmArrival('b1', '123'),
+        throwsA(
+          isA<DataFailure>().having((e) => e.code, 'code', 'CODE_EXPIRED'),
+        ),
+      );
+      supabase.answer = (_) => json({'ok': true, 'error': null});
+      await repository.confirmArrival('b1', '123');
+    });
+  });
+
   group('chat', () {
     test('reads the last messages', () async {
       final supabase = await signedIn(
