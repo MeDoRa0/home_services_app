@@ -41,7 +41,7 @@
 | `slot_buffer_minutes` | 60 |
 | `renewal_hours` | 24 |
 | `absent_wait_minutes` | 15 |
-| `arrival_code_ttl_seconds` | 120 |
+| `arrival_code_ttl_seconds` | 600 |
 | `max_portfolio_images` | 6 |
 
 ### 2.3 الجداول التي يقرؤها التطبيق مباشرة

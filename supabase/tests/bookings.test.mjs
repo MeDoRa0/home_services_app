@@ -329,11 +329,11 @@ test('every step refuses the wrong status and the wrong user', async () => {
 
 // The arrival code
 
-test('a code has 8 digits, lasts two minutes, and is stored only as a hash', async () => {
+test('a code has 8 digits, lasts ten minutes, and is stored only as a hash', async () => {
   const { provider, customer, id } = await createBooking(db, { status: 'on_the_way' });
   const { code, expires_at: expiresAt } = await issue(customer.id, id);
   assert.match(code, /^\d{8}$/);
-  assert.ok(Math.abs(new Date(expiresAt) - Date.now() - 120000) < 10000);
+  assert.ok(Math.abs(new Date(expiresAt) - Date.now() - 600000) < 10000);
 
   const { rows } = await db.query('select * from public.arrival_codes where booking_id = $1', [id]);
   assert.equal(rows.length, 1);
