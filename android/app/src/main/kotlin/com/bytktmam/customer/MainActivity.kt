@@ -1,4 +1,4 @@
-package com.bytktamam.customer
+package com.bytktmam.customer
 
 import io.flutter.embedding.android.FlutterActivity
 

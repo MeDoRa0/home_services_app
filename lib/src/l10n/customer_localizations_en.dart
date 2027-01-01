@@ -10,6 +10,9 @@ class CustomerLocalizationsEn extends CustomerLocalizations {
   CustomerLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get appName => 'bytktmam';
+
+  @override
   String get tabHome => 'Home';
 
   @override

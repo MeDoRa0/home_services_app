@@ -20,7 +20,7 @@ void main() {
     ) async {
       app.auth.isSignedIn = false;
       await app.pump(tester);
-      expect(find.text(appName), findsOneWidget);
+      expect(find.text(ar.appName), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);
 
       await tester.tap(find.text(sharedAr.tryDemo));
@@ -41,6 +41,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(ar.homeGreeting('علي')), findsOneWidget);
     });
+
+    for (final language in ['ar', 'en']) {
+      testWidgets('the app is called bytktmam in $language', (tester) async {
+        app.auth.isSignedIn = false;
+        await app.pump(tester, locale: Locale(language));
+        expect(find.text('bytktmam'), findsOneWidget);
+        expect(tester.widget<Title>(find.byType(Title)).title, 'bytktmam');
+      });
+    }
 
     testWidgets('a saved session opens home without the login screen', (
       tester,

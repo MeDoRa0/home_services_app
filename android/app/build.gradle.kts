@@ -16,7 +16,7 @@ fun dartDefine(name: String): String =
         .orEmpty()
 
 android {
-    namespace = "com.bytktamam.customer"
+    namespace = "com.bytktmam.customer"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -26,7 +26,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.bytktamam.customer"
+        applicationId = "com.bytktmam.customer"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

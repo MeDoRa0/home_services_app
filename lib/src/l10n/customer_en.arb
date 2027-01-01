@@ -1,5 +1,6 @@
 {
   "@@locale": "en",
+  "appName": "bytktmam",
   "tabHome": "Home",
   "tabRequests": "My requests",
   "tabNotifications": "Notifications",

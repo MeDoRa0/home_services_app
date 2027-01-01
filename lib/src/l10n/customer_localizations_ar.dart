@@ -10,6 +10,9 @@ class CustomerLocalizationsAr extends CustomerLocalizations {
   CustomerLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get appName => 'bytktmam';
+
+  @override
   String get tabHome => 'الرئيسية';
 
   @override

@@ -98,6 +98,12 @@ abstract class CustomerLocalizations {
     Locale('en'),
   ];
 
+  /// No description provided for @appName.
+  ///
+  /// In ar, this message translates to:
+  /// **'bytktmam'**
+  String get appName;
+
   /// No description provided for @tabHome.
   ///
   /// In ar, this message translates to:
