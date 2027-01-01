@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same logo for the status bar, which uses only its shape. For the small icon of push notifications. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M10.58,3.21Q12.00,1.96 13.43,3.20L15.79,5.25L15.79,4.23Q15.79,3.66 16.36,3.66L17.87,3.66Q18.44,3.66 18.44,4.23L18.44,7.60L22.27,10.97Q23.18,11.77 21.97,11.77L20.34,11.77Q19.96,11.77 19.96,12.15L19.96,19.20Q19.96,21.47 17.68,21.47L6.32,21.47Q4.04,21.47 4.04,19.20L4.04,12.15Q4.04,11.77 3.66,11.77L2.03,11.77Q0.82,11.77 1.73,10.97ZM9.03,13.08L10.83,14.88L15.32,10.08A1.42,1.42 0 0 1 17.40,12.02L11.90,17.90A1.42,1.42 0 0 1 9.86,17.93L7.02,15.09A1.42,1.42 0 0 1 9.03,13.08Z" />
+</vector>
